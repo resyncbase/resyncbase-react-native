@@ -1,0 +1,328 @@
+export enum ContentViewStatus {
+  DRAFT = 'draft',
+  PUBLISHED = 'published',
+  ARCHIVED = 'archived',
+}
+
+export enum ElementType {
+  TEXT = 'text',
+  BUTTON = 'button',
+  ICON = 'icon',
+  IMAGE = 'image',
+}
+
+export enum ElementPosition {
+  TOP_LEFT = 'top-left',
+  TOP_CENTER = 'top-center',
+  TOP_RIGHT = 'top-right',
+  CENTER_LEFT = 'center-left',
+  CENTER = 'center',
+  CENTER_RIGHT = 'center-right',
+  BOTTOM_LEFT = 'bottom-left',
+  BOTTOM_CENTER = 'bottom-center',
+  BOTTOM_RIGHT = 'bottom-right',
+}
+
+export interface ContentElementStyles {
+  fontSize?: number;
+  fontStyle?: string;
+  fontFamily?: string;
+  fontWeight?: string;
+  textDecorationLine?: string;
+  textDecorationColor?: string;
+  color?: string;
+  textTransform?: string;
+  backgroundColor?: string;
+  padding?: number;
+  margin?: number;
+  borderRadius?: number;
+  borderWidth?: number;
+  borderColor?: string;
+  width?: number | string;
+  height?: number | string;
+  position?: ElementPosition;
+  boxShadow?: string;
+  boxShadowColor?: string;
+  boxShadowOffset?: string;
+  boxShadowOpacity?: number;
+  boxShadowRadius?: number;
+
+  flex?: number;
+  flexGrow?: number;
+  flexShrink?: number;
+  flexBasis?: number;
+  flexDirection?: string;
+  flexWrap?: string;
+  opacity?: number;
+  objectFit?: 'cover' | 'contain' | 'fill' | 'scale-down' | 'none';
+
+  customStyles?: Record<string, any>;
+}
+
+export interface ContentElementProperties {
+  // Icon properties
+  iconLibrary?: string; // e.g., "MaterialIcons", "FontAwesome"
+  iconName?: string; // e.g., "home", "user"
+  iconSize?: number; // Icon size in pixels
+  iconColor?: string; // Icon color
+  customSvg?: string; // Raw SVG string for custom icons
+
+  // Button properties
+  buttonText?: string;
+  buttonAction?: string;
+
+  // Text properties
+  textContent?: string;
+
+  // Image properties
+  imageUrl?: string; // Image URL/link
+  imageAltText?: string; // Alt text for accessibility
+  imageWidth?: number; // Image width in pixels
+  imageHeight?: number; // Image height in pixels
+
+  // General properties
+  customProps?: Record<string, any>;
+}
+
+export interface ContainerStyles {
+  layout: 'row' | 'column' | 'grid';
+  alignment:
+    | 'flex-start'
+    | 'center'
+    | 'flex-end'
+    | 'space-between'
+    | 'space-around';
+  gap: number;
+  padding: number;
+  borderRadius: number;
+  backgroundColor: string;
+  flexWrap: 'nowrap' | 'wrap' | 'wrap-reverse';
+  maxWidth?: number;
+}
+
+export interface ContentSection {
+  id: number;
+  name: string;
+  containerStyles: ContainerStyles;
+  customStyles?: Record<string, any>;
+  elements: ContentElement[];
+  order: number;
+  contentViewId?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  isList?: boolean;
+}
+
+export interface ContentListItem {
+  id: number;
+  name?: string;
+  description?: string;
+  order: number;
+  data?: Record<string, any>;
+  contentListId: number;
+  elements: ContentElement[];
+  containerStyles: ContainerStyles;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ContentElement {
+  id: string;
+  type: ElementType;
+  name: string;
+  content: string;
+  styles: ContentElementStyles;
+  customStyles?: Record<string, any>;
+  properties: ContentElementProperties;
+  order: number;
+  isVisible: boolean;
+  contentSectionId?: number;
+  contentListItemId?: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ContentView {
+  id: string;
+  name: string;
+  description?: string;
+  status: ContentViewStatus;
+  metadata?: Record<string, any>;
+  version?: string;
+  appId: number;
+  createdBy: User;
+  createdAt: Date;
+  updatedAt: Date;
+  sections: ContentSection[];
+  lists: ContentList[];
+  contributors?: User[];
+}
+
+export enum ListDataSource {
+  STATIC = 'static',
+  API = 'api',
+  DATABASE = 'database',
+}
+
+export interface ContentList {
+  containerStyles?: Record<string, any>;
+  id: number;
+  name: string;
+  description?: string;
+  dataSource: ListDataSource;
+  data?: Array<Record<string, any>>;
+  apiEndpoint?: string;
+  maxItems?: number;
+  pagination: boolean;
+  items: ContentListItem[];
+  order: number;
+  contentViewId?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  isList?: boolean; // For React Native specific rendering
+}
+
+export interface CreateContentListDto {
+  name: string;
+  description?: string;
+  dataSource?: ListDataSource;
+  data?: Array<Record<string, any>>;
+  apiEndpoint?: string;
+  maxItems?: number;
+  pagination?: boolean;
+  items: CreateContentListItemDto[];
+  order: number;
+}
+
+export interface CreateContentListItemDto {
+  name?: string;
+  description?: string;
+  order?: number;
+  data?: Record<string, any>;
+  elements: CreateContentElementDto[];
+  containerStyles: ContainerStyles;
+}
+
+export interface CreateContentViewDto {
+  name: string;
+  description?: string;
+  status?: ContentViewStatus;
+  metadata?: Record<string, any>;
+  version?: string;
+  appId: number;
+  contributorIds?: number[];
+  sections: CreateContentSectionDto[];
+  lists?: CreateContentListDto[];
+}
+
+export interface CreateContentSectionDto {
+  name: string;
+  containerStyles: ContainerStyles;
+  elements: CreateContentElementDto[];
+  order: number;
+}
+
+export interface CreateContentElementDto {
+  name: string;
+  type: ElementType;
+  content?: string;
+  styles?: ContentElementStyles;
+  customStyles?: ContentElementStyles;
+  properties?: ContentElementProperties;
+  order?: number;
+  isVisible?: boolean;
+}
+
+export interface User {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  orgName?: string;
+}
+
+export interface UpdateContentViewDto extends Partial<CreateContentViewDto> {}
+
+// React Native specific types for the SDK
+export interface ReactNativeElementStyles {
+  fontSize?: number;
+  fontWeight?:
+    | 'normal'
+    | 'bold'
+    | '100'
+    | '200'
+    | '300'
+    | '400'
+    | '500'
+    | '600'
+    | '700'
+    | '800'
+    | '900';
+  color?: string;
+  backgroundColor?: string;
+  padding?: number;
+  margin?: number;
+  borderRadius?: number;
+  borderWidth?: number;
+  borderColor?: string;
+  width?: number | string;
+  height?: number | string;
+  position?: ElementPosition;
+  textAlign?: 'auto' | 'left' | 'right' | 'center' | 'justify';
+  customStyles?: Record<string, any>;
+}
+
+export interface ReactNativeContentElement {
+  id: string;
+  type: ElementType;
+  name: string;
+  content: string;
+  styles: ReactNativeElementStyles;
+  properties: ContentElementProperties;
+  order: number;
+  isVisible: boolean;
+}
+
+export interface ReactNativeContentView {
+  id: string;
+  name: string;
+  description?: string;
+  status: ContentViewStatus;
+  metadata?: Record<string, any>;
+  version?: string;
+  sections: ReactNativeContentSection[];
+}
+
+export interface ReactNativeContentSection {
+  id: string;
+  name: string;
+  containerStyles: ContainerStyles;
+  elements: ReactNativeContentElement[];
+  order: number;
+}
+
+// Helper function to create default container styles
+export const createDefaultContainerStyles = (): ContainerStyles => ({
+  layout: 'column',
+  alignment: 'flex-start',
+  gap: 1,
+  padding: 16,
+  borderRadius: 0,
+  backgroundColor: '#ffffff',
+  flexWrap: 'nowrap',
+  maxWidth: undefined,
+});
+
+// Helper function to create a new section
+export const createNewSection = (
+  name: string,
+  order: number
+): Omit<
+  ContentSection,
+  'id' | 'contentViewId' | 'createdAt' | 'updatedAt'
+> => ({
+  name,
+  containerStyles: createDefaultContainerStyles(),
+  elements: [],
+  order,
+});
