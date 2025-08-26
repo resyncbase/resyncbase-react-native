@@ -1,21 +1,61 @@
 import { Linking, Share } from 'react-native';
+import type { NavigationRegistry } from '../types';
+
+const onNavigationHandle = (
+  navigation: { routeName?: string; params?: any; type?: string },
+  navigationRegistry: NavigationRegistry
+) => {
+  if (navigation && navigation.routeName) {
+    const { routeName, params, type } = navigation;
+    switch (type) {
+      case 'navigate':
+        if (routeName) {
+          navigationRegistry.navigate(routeName, params);
+        } else {
+          console.warn('Route name required for navigate action');
+        }
+        break;
+
+      case 'push':
+        if (routeName) {
+          navigationRegistry.push(routeName, params);
+        } else {
+          console.warn('Route name required for push action');
+        }
+        break;
+
+      case 'goBack':
+        navigationRegistry.goBack();
+        break;
+
+      default:
+        console.warn('Unknown navigation type:', type);
+    }
+  }
+};
 
 export const onClick = ({
   clickAction,
-  shareOption,
   functionRegistry,
+  navigationRegistry,
   dataItem,
 }: {
   clickAction?: {
     actionType?: string;
     actionValue?: string;
-  } | null;
-  shareOption?: {
-    message?: string;
-    url?: string;
-    title?: string;
+    navigation?: {
+      routeName?: string;
+      params?: any;
+      type?: string;
+    };
+    shareOption?: {
+      message?: string;
+      url?: string;
+      title?: string;
+    };
   } | null;
   functionRegistry?: { [functionName: string]: (...args: any[]) => void };
+  navigationRegistry?: NavigationRegistry;
   dataItem?: Record<string, any>;
 }) => {
   switch (clickAction?.actionType) {
@@ -33,13 +73,16 @@ export const onClick = ({
       break;
     case 'navigate':
       // Handle navigate action
+      if (navigationRegistry && clickAction.navigation) {
+        onNavigationHandle(clickAction.navigation, navigationRegistry);
+      }
       break;
     case 'share':
       // Handle share action
       Share.share({
-        message: shareOption?.message || '',
-        url: shareOption?.url || '',
-        title: shareOption?.title || '',
+        message: clickAction?.shareOption?.message || '',
+        url: clickAction?.shareOption?.url || '',
+        title: clickAction?.shareOption?.title || '',
       });
       break;
     case 'props':

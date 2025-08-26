@@ -1,18 +1,16 @@
-import {
-  Linking,
-  Share,
-  View,
-  Pressable,
-  FlatList,
-  StyleSheet,
-} from 'react-native';
-import type { ContentList } from '../types';
+import { View, Pressable, FlatList, StyleSheet } from 'react-native';
+import type {
+  ContentList,
+  FunctionRegistry,
+  NavigationRegistry,
+} from '../types';
 import { renderElement } from './element';
 import { onClick } from '../utils/onClick';
 
 export const renderList = (
   list: ContentList,
-  functionRegistry?: { [functionName: string]: (...args: any[]) => void }
+  functionRegistry?: FunctionRegistry,
+  navigationRegistry?: NavigationRegistry
 ) => {
   if (!list.items || list.items.length === 0) {
     return null;
@@ -26,8 +24,8 @@ export const renderList = (
   const handleClick = (dataItem: Record<string, any>) => {
     onClick({
       clickAction: list?.clickAction || null,
-      shareOption: list?.shareOption || null,
       functionRegistry,
+      navigationRegistry,
       dataItem,
     });
   };
@@ -38,7 +36,7 @@ export const renderList = (
       <View key={`list-${list.id}`} style={styles.templatePreview}>
         {templateItem.elements.map((element) => (
           <View key={`${element.id}-template`}>
-            {renderElement(element, {}, functionRegistry)}
+            {renderElement(element, {}, functionRegistry, navigationRegistry)}
           </View>
         ))}
       </View>
@@ -70,7 +68,12 @@ export const renderList = (
         >
           {templateItem.elements.map((element) => (
             <View key={`${element.id}-${index}`}>
-              {renderElement(element, dataItem, functionRegistry)}
+              {renderElement(
+                element,
+                dataItem,
+                functionRegistry,
+                navigationRegistry
+              )}
             </View>
           ))}
         </View>

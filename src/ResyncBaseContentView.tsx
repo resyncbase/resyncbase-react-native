@@ -9,7 +9,13 @@ import {
   type ViewStyle,
   ScrollView,
 } from 'react-native';
-import type { ContentSection, ContentView, ContentList } from './types';
+import type {
+  ContentSection,
+  ContentView,
+  ContentList,
+  NavigationRegistry,
+  FunctionRegistry,
+} from './types';
 import { ResyncBase } from 'resyncbase';
 import { renderList } from './ContentView/list';
 import { renderSection } from './ContentView/section';
@@ -29,7 +35,8 @@ interface ResyncBaseContentViewProps {
   errorComponent?: React.ReactNode;
   emptyComponent?: React.ReactNode;
   // Enhanced props for dynamic function handling
-  functionRegistry?: { [functionName: string]: (...args: any[]) => void };
+  functionRegistry?: FunctionRegistry;
+  navigationRegistry?: NavigationRegistry;
 }
 
 export const ResyncBaseContentView = ({
@@ -41,7 +48,8 @@ export const ResyncBaseContentView = ({
   loadingComponent,
   errorComponent,
   emptyComponent,
-  functionRegistry = {},
+  functionRegistry,
+  navigationRegistry,
 }: ResyncBaseContentViewProps) => {
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState<ContentView | null>(null);
@@ -126,9 +134,25 @@ export const ResyncBaseContentView = ({
       {allSections.map((s) => {
         // @ts-ignore
         if (s?.isList) {
-          return <View key={s.id}>{renderList(s as ContentList, functionRegistry)}</View>;
+          return (
+            <View key={s.id}>
+              {renderList(
+                s as ContentList,
+                functionRegistry,
+                navigationRegistry
+              )}
+            </View>
+          );
         }
-        return <View key={s.id}>{renderSection(s as ContentSection, functionRegistry)}</View>;
+        return (
+          <View key={s.id}>
+            {renderSection(
+              s as ContentSection,
+              functionRegistry,
+              navigationRegistry
+            )}
+          </View>
+        );
       })}
     </ScrollView>
   );

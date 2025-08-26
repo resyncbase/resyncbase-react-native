@@ -1,12 +1,17 @@
-import { Linking, Share, Text, TouchableOpacity, Image } from 'react-native';
-import type { ContentElement } from '../types';
+import { Text, TouchableOpacity, Image } from 'react-native';
+import type {
+  ContentElement,
+  FunctionRegistry,
+  NavigationRegistry,
+} from '../types';
 import { getElementContent } from '../utils';
 import { onClick } from '../utils/onClick';
 
 export const renderElement = (
   element: ContentElement,
   dataItem?: Record<string, any>,
-  functionRegistry?: { [functionName: string]: (...args: any[]) => void }
+  functionRegistry?: FunctionRegistry,
+  navigationRegistry?: NavigationRegistry
 ) => {
   if (!element.isVisible) return null;
 
@@ -17,8 +22,8 @@ export const renderElement = (
   const handleClick = () => {
     onClick({
       clickAction: element?.clickAction || null,
-      shareOption: element?.shareOption || null,
       functionRegistry,
+      navigationRegistry,
     });
   };
 
@@ -70,7 +75,7 @@ export const renderElement = (
                 textTransform: styles.textTransform,
                 fontStyle: styles.fontStyle,
                 color: styles.color,
-              },
+              } as Text['props']['style'],
             ]}
           >
             {elementContent}

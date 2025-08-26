@@ -120,13 +120,18 @@ export interface ContentSection {
   createdAt: Date;
   updatedAt: Date;
   clickAction?: {
-    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionType?: 'link' | 'navigation' | 'share' | 'props';
     actionValue?: string;
-  } | null;
-  shareOption?: {
-    message?: string;
-    url?: string;
-    title?: string;
+    navigation?: {
+      routeName?: string;
+      params?: Record<string, any>;
+      type?: 'push' | 'navigate' | 'goBack';
+    };
+    shareOption?: {
+      message?: string;
+      url?: string;
+      title?: string;
+    };
   } | null;
 }
 
@@ -140,14 +145,19 @@ export interface ContentListItem {
   elements: ContentElement[];
   containerStyles: ContainerStyles;
   clickAction?: {
-    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionType?: 'link' | 'navigation' | 'share' | 'props';
     actionValue?: string;
+    navigation?: {
+      routeName?: string;
+      params?: Record<string, any>;
+      type?: 'push' | 'navigate' | 'goBack';
+    };
+    shareOption?: {
+      message?: string;
+      url?: string;
+      title?: string;
+    };
   };
-  shareOption?: {
-    message?: string;
-    url?: string;
-    title?: string;
-  } | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -160,14 +170,19 @@ export interface ContentElement {
   styles: ContentElementStyles;
   customStyles?: ContentElementStyles;
   clickAction?: {
-    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionType?: 'link' | 'navigation' | 'share' | 'props';
     actionValue?: string;
+    navigation?: {
+      routeName?: string;
+      params?: Record<string, any>;
+      type?: 'push' | 'navigate' | 'goBack';
+    };
+    shareOption?: {
+      message?: string;
+      url?: string;
+      title?: string;
+    };
   };
-  shareOption?: {
-    message?: string;
-    url?: string;
-    title?: string;
-  } | null;
   properties: ContentElementProperties;
   order: number;
   isVisible: boolean;
@@ -218,14 +233,19 @@ export interface ContentList {
   createdAt: Date;
   updatedAt: Date;
   clickAction?: {
-    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionType?: 'link' | 'navigation' | 'share' | 'props';
     actionValue?: string;
+    navigation?: {
+      routeName?: string;
+      params?: Record<string, any>;
+      type?: 'push' | 'navigate' | 'goBack';
+    };
+    shareOption?: {
+      message?: string;
+      url?: string;
+      title?: string;
+    };
   };
-  shareOption?: {
-    message?: string;
-    url?: string;
-    title?: string;
-  } | null;
 }
 
 export interface CreateContentListDto {
@@ -378,3 +398,12 @@ export const createNewSection = (
   elements: [],
   order,
 });
+
+export type FunctionRegistry = {
+  [functionName: string]: (...args: any[]) => void;
+};
+export type NavigationRegistry = {
+  navigate: (routeName: string, params?: any) => void;
+  push: (routeName: string, params?: any) => void;
+  goBack: () => void;
+};

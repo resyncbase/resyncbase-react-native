@@ -1,11 +1,16 @@
 import { type ViewStyle, Pressable, View } from 'react-native';
-import type { ContentSection } from '../types';
+import type {
+  ContentSection,
+  FunctionRegistry,
+  NavigationRegistry,
+} from '../types';
 import { renderElement } from './element';
 import { onClick } from '../utils/onClick';
 
 export const renderSection = (
   section: ContentSection,
-  functionRegistry?: { [functionName: string]: (...args: any[]) => void }
+  functionRegistry?: FunctionRegistry,
+  navigationRegistry?: NavigationRegistry
 ) => {
   const containerStyles = section.containerStyles || {};
 
@@ -17,8 +22,8 @@ export const renderSection = (
   const handleClick = () => {
     onClick({
       clickAction: section?.clickAction || null,
-      shareOption: section?.shareOption || null,
       functionRegistry,
+      navigationRegistry,
     });
   };
 
@@ -39,7 +44,7 @@ export const renderSection = (
 
   return (
     <Pressable
-      onPress={(event) => handleClick(event, section)}
+      onPress={handleClick}
       key={section.id}
       style={[sectionStyle, section.customStyles]}
     >
