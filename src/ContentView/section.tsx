@@ -37,7 +37,24 @@ export const renderSection = (
         });
         break;
       case 'props':
-        // Handle props action
+        // Handle props action - execute function from function registry
+        if (section.clickAction?.actionValue && functionRegistry) {
+          const functionName = section.clickAction.actionValue;
+          const functionToCall = functionRegistry[functionName];
+
+          if (functionToCall) {
+            // Get custom props for this element
+            // const elementProps = section.properties?.customProps || {};
+            const args = [{}, section];
+
+            // Call the registered function
+            functionToCall(...args);
+          } else {
+            console.warn(
+              `Function "${functionName}" not found in function registry`
+            );
+          }
+        }
         break;
       default: {
         // Handle default action

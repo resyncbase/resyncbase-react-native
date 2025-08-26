@@ -22,7 +22,7 @@ export const renderList = (
 
   const hasData = list.data && list.data.length > 0;
 
-  const handleClick = () => {
+  const handleClick = (dataItem: Record<string, any>) => {
     switch (list.clickAction?.actionType) {
       case 'link':
         // Handle link action
@@ -50,7 +50,24 @@ export const renderList = (
         });
         break;
       case 'props':
-        // Handle props action
+        // Handle props action - execute function from function registry
+        if (list.clickAction?.actionValue && functionRegistry) {
+          const functionName = list.clickAction.actionValue;
+          const functionToCall = functionRegistry[functionName];
+
+          if (functionToCall) {
+            // Get custom props for this element
+            // const elementProps = section.properties?.customProps || {};
+            const args = [{}, dataItem];
+
+            // Call the registered function
+            functionToCall(...args);
+          } else {
+            console.warn(
+              `Function "${functionName}" not found in function registry`
+            );
+          }
+        }
         break;
       default: {
         // Handle default action
@@ -82,7 +99,7 @@ export const renderList = (
     index: number;
   }) => {
     return (
-      <Pressable onPress={handleClick}>
+      <Pressable onPress={() => handleClick(dataItem)}>
         <View
           key={`list-item-${index}`}
           style={{

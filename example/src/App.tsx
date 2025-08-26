@@ -6,8 +6,11 @@ import { ResyncBaseInit, ResyncBase } from 'resyncbase';
 const result = multiply(3, 7);
 
 export default function App() {
-  const [data, setData] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  const handleSectionClicked = () => {
+    console.log('Section clicked Yaaaaay...');
+  };
+
   useEffect(() => {
     ResyncBaseInit({
       key: 'your-api-key',
@@ -36,7 +39,12 @@ export default function App() {
         </View>
         <View>
           {loaded && (
-            <ResyncBaseContentView contentViewName="New Content View" />
+            <ResyncBaseContentView
+              contentViewName="New Content View"
+              functionRegistry={{
+                handleSectionClick: handleSectionClicked,
+              }}
+            />
           )}
         </View>
       </View>
