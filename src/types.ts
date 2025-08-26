@@ -55,7 +55,7 @@ export interface ContentElementStyles {
   flexDirection?: string;
   flexWrap?: string;
   opacity?: number;
-  objectFit?: 'cover' | 'contain' | 'fill' | 'scale-down' | 'none';
+  objectFit?: 'cover' | 'contain' | 'stretch' | 'repeat' | 'center';
 
   customStyles?: Record<string, any>;
 }

@@ -2,7 +2,10 @@ import { Linking, Share, type ViewStyle, Pressable, View } from 'react-native';
 import type { ContentSection } from '../types';
 import { renderElement } from './element';
 
-export const renderSection = (section: ContentSection) => {
+export const renderSection = (
+  section: ContentSection,
+  functionRegistry?: { [functionName: string]: (...args: any[]) => void }
+) => {
   const containerStyles = section.containerStyles || {};
 
   const handleClick = () => {
@@ -69,7 +72,9 @@ export const renderSection = (section: ContentSection) => {
       style={[sectionStyle, section.customStyles]}
     >
       {sortedElements.map((element) => (
-        <View key={element.id}>{renderElement(element)}</View>
+        <View key={element.id}>
+          {renderElement(element, {}, functionRegistry)}
+        </View>
       ))}
     </Pressable>
   );

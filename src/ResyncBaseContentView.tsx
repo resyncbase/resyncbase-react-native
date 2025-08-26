@@ -21,7 +21,6 @@ import { renderSection } from './ContentView/section';
 
 interface ResyncBaseContentViewProps {
   contentViewName: string;
-  renderOptions?: { [key: string]: any };
   onElementPress?: (element: any, type: string, action?: any) => void;
   onError?: (error: any) => void;
   onLoad?: (data: any) => void;
@@ -29,11 +28,12 @@ interface ResyncBaseContentViewProps {
   loadingComponent?: React.ReactNode;
   errorComponent?: React.ReactNode;
   emptyComponent?: React.ReactNode;
+  // Enhanced props for dynamic function handling
+  functionRegistry?: { [functionName: string]: (...args: any[]) => void };
 }
 
 export const ResyncBaseContentView = ({
   contentViewName,
-  renderOptions = {},
   onElementPress: _onElementPress,
   onError: _onError,
   onLoad: _onLoad,
@@ -41,6 +41,7 @@ export const ResyncBaseContentView = ({
   loadingComponent,
   errorComponent,
   emptyComponent,
+  functionRegistry = {},
 }: ResyncBaseContentViewProps) => {
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState<ContentView | null>(null);
@@ -125,9 +126,9 @@ export const ResyncBaseContentView = ({
       {allSections.map((s) => {
         // @ts-ignore
         if (s?.isList) {
-          return <View key={s.id}>{renderList(s as ContentList)}</View>;
+          return <View key={s.id}>{renderList(s as ContentList, functionRegistry)}</View>;
         }
-        return <View key={s.id}>{renderSection(s as ContentSection)}</View>;
+        return <View key={s.id}>{renderSection(s as ContentSection, functionRegistry)}</View>;
       })}
     </ScrollView>
   );

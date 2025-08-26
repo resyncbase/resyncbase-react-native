@@ -4,7 +4,8 @@ import { getElementContent } from '../utils';
 
 export const renderElement = (
   element: ContentElement,
-  dataItem?: Record<string, any>
+  dataItem?: Record<string, any>,
+  functionRegistry?: { [functionName: string]: (...args: any[]) => void }
 ) => {
   if (!element.isVisible) return null;
 
@@ -41,7 +42,24 @@ export const renderElement = (
         });
         break;
       case 'props':
-        // Handle props action
+        // Handle props action - execute function from function registry
+        if (element.clickAction?.actionValue && functionRegistry) {
+          const functionName = element.clickAction.actionValue;
+          const functionToCall = functionRegistry[functionName];
+
+          if (functionToCall) {
+            // Get custom props for this element
+            const elementProps = element.properties?.customProps || {};
+            const args = [elementProps, element];
+
+            // Call the registered function
+            functionToCall(...args);
+          } else {
+            console.warn(
+              `Function "${functionName}" not found in function registry`
+            );
+          }
+        }
         break;
       default: {
         // Handle default action
@@ -54,7 +72,6 @@ export const renderElement = (
       return (
         <Text
           style={{
-            ...element.customStyles,
             ...{
               fontFamily: styles.fontFamily || 'System',
               fontSize: styles.fontSize || 14,
@@ -63,6 +80,7 @@ export const renderElement = (
               fontStyle: styles.fontStyle || 'normal',
               color: styles.color,
             },
+            ...element.customStyles,
           }}
         >
           {elementContent}
@@ -98,7 +116,6 @@ export const renderElement = (
                 fontStyle: styles.fontStyle,
                 color: styles.color,
               },
-              element.customStyles,
             ]}
           >
             {elementContent}
@@ -112,13 +129,13 @@ export const renderElement = (
           <Image
             source={{ uri: properties.imageUrl }}
             style={{
-              ...element.customStyles,
               ...{
                 resizeMode: element.styles.objectFit || 'contain',
                 borderRadius: element.styles.borderRadius || 0,
                 borderWidth: element.styles.borderWidth || 0,
                 borderColor: element.styles.borderColor || 'transparent',
               },
+              ...element.customStyles,
             }}
             width={element.styles.width || 100}
             height={element.styles.height || 100}

@@ -9,7 +9,10 @@ import {
 import type { ContentList } from '../types';
 import { renderElement } from './element';
 
-export const renderList = (list: ContentList) => {
+export const renderList = (
+  list: ContentList,
+  functionRegistry?: { [functionName: string]: (...args: any[]) => void }
+) => {
   if (!list.items || list.items.length === 0) {
     return null;
   }
@@ -63,7 +66,7 @@ export const renderList = (list: ContentList) => {
       <View key={`list-${list.id}`} style={styles.templatePreview}>
         {templateItem.elements.map((element) => (
           <View key={`${element.id}-template`}>
-            {renderElement(element, {})}
+            {renderElement(element, {}, functionRegistry)}
           </View>
         ))}
       </View>
@@ -95,7 +98,7 @@ export const renderList = (list: ContentList) => {
         >
           {templateItem.elements.map((element) => (
             <View key={`${element.id}-${index}`}>
-              {renderElement(element, dataItem)}
+              {renderElement(element, dataItem, functionRegistry)}
             </View>
           ))}
         </View>
