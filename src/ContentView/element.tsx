@@ -1,6 +1,7 @@
 import { Linking, Share, Text, TouchableOpacity, Image } from 'react-native';
 import type { ContentElement } from '../types';
 import { getElementContent } from '../utils';
+import { onClick } from '../utils/onClick';
 
 export const renderElement = (
   element: ContentElement,
@@ -14,57 +15,11 @@ export const renderElement = (
   const elementContent = getElementContent(element, dataItem || {});
 
   const handleClick = () => {
-    switch (element.clickAction?.actionType) {
-      case 'link':
-        // Handle link action
-        Linking.canOpenURL(element.clickAction?.actionValue || '').then(
-          (supported) => {
-            if (supported) {
-              Linking.openURL(element.clickAction?.actionValue || '');
-            } else {
-              console.log(
-                "Don't know how to open URI: " +
-                  element.clickAction?.actionValue
-              );
-            }
-          }
-        );
-        break;
-      case 'navigate':
-        // Handle navigate action
-        break;
-      case 'share':
-        // Handle share action
-        Share.share({
-          message: element.shareOption?.message || '',
-          url: element.shareOption?.url || '',
-          title: element.shareOption?.title || '',
-        });
-        break;
-      case 'props':
-        // Handle props action - execute function from function registry
-        if (element.clickAction?.actionValue && functionRegistry) {
-          const functionName = element.clickAction.actionValue;
-          const functionToCall = functionRegistry[functionName];
-
-          if (functionToCall) {
-            // Get custom props for this element
-            const elementProps = element.properties?.customProps || {};
-            const args = [elementProps, element];
-
-            // Call the registered function
-            functionToCall(...args);
-          } else {
-            console.warn(
-              `Function "${functionName}" not found in function registry`
-            );
-          }
-        }
-        break;
-      default: {
-        // Handle default action
-      }
-    }
+    onClick({
+      clickAction: element?.clickAction || null,
+      shareOption: element?.shareOption || null,
+      functionRegistry,
+    });
   };
 
   switch (element.type) {

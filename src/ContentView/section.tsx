@@ -1,6 +1,7 @@
-import { Linking, Share, type ViewStyle, Pressable, View } from 'react-native';
+import { type ViewStyle, Pressable, View } from 'react-native';
 import type { ContentSection } from '../types';
 import { renderElement } from './element';
+import { onClick } from '../utils/onClick';
 
 export const renderSection = (
   section: ContentSection,
@@ -8,64 +9,18 @@ export const renderSection = (
 ) => {
   const containerStyles = section.containerStyles || {};
 
-  const handleClick = () => {
-    switch (section.clickAction?.actionType) {
-      case 'link':
-        // Handle link action
-        Linking.canOpenURL(section.clickAction?.actionValue || '').then(
-          (supported) => {
-            if (supported) {
-              Linking.openURL(section.clickAction?.actionValue || '');
-            } else {
-              console.log(
-                "Don't know how to open URI: " +
-                  section.clickAction?.actionValue
-              );
-            }
-          }
-        );
-        break;
-      case 'navigate':
-        // Handle navigate action
-        break;
-      case 'share':
-        // Handle share action
-        Share.share({
-          message: section.shareOption?.message || '',
-          url: section.shareOption?.url || '',
-          title: section.shareOption?.title || '',
-        });
-        break;
-      case 'props':
-        // Handle props action - execute function from function registry
-        if (section.clickAction?.actionValue && functionRegistry) {
-          const functionName = section.clickAction.actionValue;
-          const functionToCall = functionRegistry[functionName];
-
-          if (functionToCall) {
-            // Get custom props for this element
-            // const elementProps = section.properties?.customProps || {};
-            const args = [{}, section];
-
-            // Call the registered function
-            functionToCall(...args);
-          } else {
-            console.warn(
-              `Function "${functionName}" not found in function registry`
-            );
-          }
-        }
-        break;
-      default: {
-        // Handle default action
-      }
-    }
-  };
-
   // Sort elements by order
   const sortedElements = (section.elements || [])
     .filter((element) => element.isVisible)
     .sort((a, b) => a.order - b.order);
+
+  const handleClick = () => {
+    onClick({
+      clickAction: section?.clickAction || null,
+      shareOption: section?.shareOption || null,
+      functionRegistry,
+    });
+  };
 
   // Apply container styles
   const sectionStyle: ViewStyle = {
@@ -84,7 +39,7 @@ export const renderSection = (
 
   return (
     <Pressable
-      onPress={handleClick}
+      onPress={(event) => handleClick(event, section)}
       key={section.id}
       style={[sectionStyle, section.customStyles]}
     >

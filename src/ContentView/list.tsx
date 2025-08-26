@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import type { ContentList } from '../types';
 import { renderElement } from './element';
+import { onClick } from '../utils/onClick';
 
 export const renderList = (
   list: ContentList,
@@ -23,59 +24,13 @@ export const renderList = (
   const hasData = list.data && list.data.length > 0;
 
   const handleClick = (dataItem: Record<string, any>) => {
-    switch (list.clickAction?.actionType) {
-      case 'link':
-        // Handle link action
-        Linking.canOpenURL(list.clickAction?.actionValue || '').then(
-          (supported) => {
-            if (supported) {
-              Linking.openURL(list.clickAction?.actionValue || '');
-            } else {
-              console.log(
-                "Don't know how to open URI: " + list.clickAction?.actionValue
-              );
-            }
-          }
-        );
-        break;
-      case 'navigate':
-        // Handle navigate action
-        break;
-      case 'share':
-        // Handle share action
-        Share.share({
-          message: list.shareOption?.message || '',
-          url: list.shareOption?.url || '',
-          title: list.shareOption?.title || '',
-        });
-        break;
-      case 'props':
-        // Handle props action - execute function from function registry
-        if (list.clickAction?.actionValue && functionRegistry) {
-          const functionName = list.clickAction.actionValue;
-          const functionToCall = functionRegistry[functionName];
-
-          if (functionToCall) {
-            // Get custom props for this element
-            // const elementProps = section.properties?.customProps || {};
-            const args = [{}, dataItem];
-
-            // Call the registered function
-            functionToCall(...args);
-          } else {
-            console.warn(
-              `Function "${functionName}" not found in function registry`
-            );
-          }
-        }
-        break;
-      default: {
-        // Handle default action
-      }
-    }
+    onClick({
+      clickAction: list?.clickAction || null,
+      shareOption: list?.shareOption || null,
+      functionRegistry,
+      dataItem,
+    });
   };
-
-  // console.log('hasData', JSON.stringify(templateItem.elements, null, 2));
 
   if (!hasData) {
     // Show template preview

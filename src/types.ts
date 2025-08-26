@@ -122,7 +122,7 @@ export interface ContentSection {
   clickAction?: {
     actionType?: 'link' | 'navigate' | 'share' | 'props';
     actionValue?: string;
-  };
+  } | null;
   shareOption?: {
     message?: string;
     url?: string;
