@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Text, View, StyleSheet, Button } from 'react-native';
+import { Text, View, StyleSheet, Button, SafeAreaView } from 'react-native';
 import { multiply, ResyncBaseContentView } from 'resyncbase-react-native';
 import { ResyncBaseInit, ResyncBase } from 'resyncbase';
 
@@ -23,20 +23,24 @@ export default function App() {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <View style={{}}>
-        <Text>Result: {result}</Text>
-        <Button
-          title="Press me"
-          onPress={() => {
-            console.log('Button pressed', ResyncBase.getContent());
-          }}
-        />
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={styles.container}>
+        <View style={{}}>
+          <Text>Result: {result}</Text>
+          <Button
+            title="Press me"
+            onPress={() => {
+              console.log('Button pressed', ResyncBase.getContent());
+            }}
+          />
+        </View>
+        <View>
+          {loaded && (
+            <ResyncBaseContentView contentViewName="New Content View" />
+          )}
+        </View>
       </View>
-      <View>
-        {loaded && <ResyncBaseContentView contentViewName="New Content View" />}
-      </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

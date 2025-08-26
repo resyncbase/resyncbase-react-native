@@ -30,6 +30,7 @@ export interface ContentElementStyles {
   fontWeight?: string;
   textDecorationLine?: string;
   textDecorationColor?: string;
+  textAlign?: 'left' | 'center' | 'right' | 'justify';
   color?: string;
   textTransform?: string;
   backgroundColor?: string;
@@ -69,7 +70,7 @@ export interface ContentElementProperties {
 
   // Button properties
   buttonText?: string;
-  buttonAction?: string;
+  clickAction?: string;
 
   // Text properties
   textContent?: string;
@@ -92,12 +93,20 @@ export interface ContainerStyles {
     | 'flex-end'
     | 'space-between'
     | 'space-around';
+  justifyContent?:
+    | 'flex-start'
+    | 'center'
+    | 'flex-end'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
   gap: number;
   padding: number;
   borderRadius: number;
   backgroundColor: string;
   flexWrap: 'nowrap' | 'wrap' | 'wrap-reverse';
   maxWidth?: number;
+  width?: number | string;
 }
 
 export interface ContentSection {
@@ -110,7 +119,15 @@ export interface ContentSection {
   contentViewId?: number;
   createdAt: Date;
   updatedAt: Date;
-  isList?: boolean;
+  clickAction?: {
+    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionValue?: string;
+  };
+  shareOption?: {
+    message?: string;
+    url?: string;
+    title?: string;
+  } | null;
 }
 
 export interface ContentListItem {
@@ -122,6 +139,15 @@ export interface ContentListItem {
   contentListId: number;
   elements: ContentElement[];
   containerStyles: ContainerStyles;
+  clickAction?: {
+    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionValue?: string;
+  };
+  shareOption?: {
+    message?: string;
+    url?: string;
+    title?: string;
+  } | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -132,7 +158,16 @@ export interface ContentElement {
   name: string;
   content: string;
   styles: ContentElementStyles;
-  customStyles?: Record<string, any>;
+  customStyles?: ContentElementStyles;
+  clickAction?: {
+    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionValue?: string;
+  };
+  shareOption?: {
+    message?: string;
+    url?: string;
+    title?: string;
+  } | null;
   properties: ContentElementProperties;
   order: number;
   isVisible: boolean;
@@ -145,6 +180,7 @@ export interface ContentElement {
 export interface ContentView {
   id: string;
   name: string;
+  isFullPage: boolean;
   description?: string;
   status: ContentViewStatus;
   metadata?: Record<string, any>;
@@ -166,7 +202,9 @@ export enum ListDataSource {
 
 export interface ContentList {
   containerStyles?: Record<string, any>;
-  id: number;
+  customStyles?: Record<string, any>;
+  itemStyles?: Record<string, any>;
+  id?: number;
   name: string;
   description?: string;
   dataSource: ListDataSource;
@@ -179,10 +217,19 @@ export interface ContentList {
   contentViewId?: number;
   createdAt: Date;
   updatedAt: Date;
-  isList?: boolean; // For React Native specific rendering
+  clickAction?: {
+    actionType?: 'link' | 'navigate' | 'share' | 'props';
+    actionValue?: string;
+  };
+  shareOption?: {
+    message?: string;
+    url?: string;
+    title?: string;
+  } | null;
 }
 
 export interface CreateContentListDto {
+  id?: number;
   name: string;
   description?: string;
   dataSource?: ListDataSource;
@@ -195,6 +242,7 @@ export interface CreateContentListDto {
 }
 
 export interface CreateContentListItemDto {
+  id?: number;
   name?: string;
   description?: string;
   order?: number;
@@ -204,6 +252,7 @@ export interface CreateContentListItemDto {
 }
 
 export interface CreateContentViewDto {
+  id?: number;
   name: string;
   description?: string;
   status?: ContentViewStatus;
@@ -216,6 +265,7 @@ export interface CreateContentViewDto {
 }
 
 export interface CreateContentSectionDto {
+  id?: number;
   name: string;
   containerStyles: ContainerStyles;
   elements: CreateContentElementDto[];
@@ -223,6 +273,7 @@ export interface CreateContentSectionDto {
 }
 
 export interface CreateContentElementDto {
+  id?: number;
   name: string;
   type: ElementType;
   content?: string;
@@ -304,13 +355,14 @@ export interface ReactNativeContentSection {
 // Helper function to create default container styles
 export const createDefaultContainerStyles = (): ContainerStyles => ({
   layout: 'column',
-  alignment: 'flex-start',
+  alignment: 'center',
   gap: 1,
   padding: 16,
   borderRadius: 0,
   backgroundColor: '#ffffff',
   flexWrap: 'nowrap',
   maxWidth: undefined,
+  width: '100%',
 });
 
 // Helper function to create a new section
