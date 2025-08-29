@@ -40,9 +40,12 @@ export default function App() {
         <View>
           {loaded && (
             <ResyncBaseContentView
-              contentViewName="New Content View"
+              contentViewName="User Form 1"
               functionRegistry={{
                 handleSectionClick: handleSectionClicked,
+              }}
+              onFormSubmit={(formData, form) => {
+                console.log('Form submitted:', formData, form);
               }}
             />
           )}

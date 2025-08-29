@@ -13,12 +13,14 @@ import type {
   ContentSection,
   ContentView,
   ContentList,
+  ContentForm,
   NavigationRegistry,
   FunctionRegistry,
 } from './types';
 import { ResyncBase } from 'resyncbase';
 import { renderList } from './ContentView/list';
 import { renderSection } from './ContentView/section';
+import { ContentFormRenderer } from './FormElements';
 
 /**
  * ResyncBase Content View Component
@@ -37,6 +39,8 @@ interface ResyncBaseContentViewProps {
   // Enhanced props for dynamic function handling
   functionRegistry?: FunctionRegistry;
   navigationRegistry?: NavigationRegistry;
+  // Form handling
+  onFormSubmit?: (formData: Record<string, any>, form: ContentForm) => void;
 }
 
 export const ResyncBaseContentView = ({
@@ -50,6 +54,7 @@ export const ResyncBaseContentView = ({
   emptyComponent,
   functionRegistry,
   navigationRegistry,
+  onFormSubmit,
 }: ResyncBaseContentViewProps) => {
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState<ContentView | null>(null);
@@ -68,7 +73,7 @@ export const ResyncBaseContentView = ({
     }
   }, [contentViewName]);
 
-  // Sort sections and lists by order
+  // Sort sections, lists, and forms by order
   const sortedSections = useMemo(
     () => (content?.sections || []).sort((a, b) => a.order - b.order),
     [content?.sections]
@@ -77,12 +82,16 @@ export const ResyncBaseContentView = ({
     () => (content?.lists || []).map((list) => ({ ...list, isList: true })),
     [content?.lists]
   );
+  const forms = useMemo(
+    () => (content?.forms || []).map((form) => ({ ...form, isForm: true })),
+    [content?.forms]
+  );
   const allSections = useMemo(
     () =>
-      [...sortedSections, ...lists]
+      [...sortedSections, ...lists, ...forms]
         .filter((i) => i)
         .sort((a, b) => a?.order - b?.order),
-    [sortedSections, lists]
+    [sortedSections, lists, forms]
   );
 
   // Render loading state
@@ -116,8 +125,10 @@ export const ResyncBaseContentView = ({
   // Render empty state
   if (
     !content ||
-    (!content.sections && !content.lists) ||
-    (content.sections?.length === 0 && content.lists?.length === 0)
+    (!content.sections && !content.lists && !content.forms) ||
+    (content.sections?.length === 0 &&
+      content.lists?.length === 0 &&
+      content.forms?.length === 0)
   ) {
     if (emptyComponent) {
       return emptyComponent;
@@ -141,6 +152,24 @@ export const ResyncBaseContentView = ({
                 functionRegistry,
                 navigationRegistry
               )}
+            </View>
+          );
+        }
+        // @ts-ignore
+        if (s?.isForm) {
+          return (
+            <View key={s.id}>
+              <ContentFormRenderer
+                form={s as ContentForm}
+                onSubmit={async (formData) => {
+                  if (onFormSubmit) {
+                    onFormSubmit(formData, s as ContentForm);
+                  } else {
+                    console.log('Form submitted:', formData);
+                    // Handle form submission here
+                  }
+                }}
+              />
             </View>
           );
         }

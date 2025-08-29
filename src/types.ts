@@ -9,6 +9,13 @@ export enum ElementType {
   BUTTON = 'button',
   ICON = 'icon',
   IMAGE = 'image',
+  // Form elements
+  INPUT = 'input',
+  SELECT = 'select',
+  CHECKBOX = 'checkbox',
+  RADIO = 'radio',
+  TEXTAREA = 'textarea',
+  FORM_SUBMIT = 'form_submit',
 }
 
 export enum ElementPosition {
@@ -80,6 +87,32 @@ export interface ContentElementProperties {
   imageAltText?: string; // Alt text for accessibility
   imageWidth?: number; // Image width in pixels
   imageHeight?: number; // Image height in pixels
+
+  // Form element properties
+  inputMode?:
+    | 'none'
+    | 'text'
+    | 'email'
+    | 'numeric'
+    | 'decimal'
+    | 'tel'
+    | 'url'
+    | 'search';
+  placeholder?: string;
+  label?: string;
+  required?: boolean;
+  secureTextEntry?: boolean;
+  defaultValue?: string | number | boolean;
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  pattern?: string;
+  options?: Array<{ value: string; label: string; disabled?: boolean }>;
+  rows?: number;
+  cols?: number;
+  validationRules?: Record<string, any>;
 
   // General properties
   customProps?: Record<string, any>;
@@ -206,6 +239,7 @@ export interface ContentView {
   updatedAt: Date;
   sections: ContentSection[];
   lists: ContentList[];
+  forms: ContentForm[];
   contributors?: User[];
 }
 
@@ -248,6 +282,47 @@ export interface ContentList {
   };
 }
 
+export interface ContentForm {
+  id: number;
+  name: string;
+  description?: string;
+  submissionType: FormSubmissionType;
+  submitUrl?: string;
+  successRedirect?: string;
+  errorRedirect?: string;
+  submissionSettings?: {
+    // Webhook settings
+    webhookHeaders?: Record<string, string>;
+    webhookMethod?: 'GET' | 'POST' | 'PUT' | 'PATCH';
+    webhookTimeout?: number;
+
+    // Email settings
+    emailTo?: string[];
+    emailSubject?: string;
+    emailTemplate?: string;
+
+    // Database settings
+    tableName?: string;
+    databaseConnection?: string;
+
+    // Function settings
+    functionId?: string;
+    functionVersion?: number;
+  };
+  status: FormStatus;
+  isActive: boolean;
+  requiresCaptcha: boolean;
+  maxSubmissions: number;
+  currentSubmissions: number;
+  containerStyles: ContainerStyles;
+  customStyles?: Record<string, any>;
+  elements: Partial<ContentElement>[];
+  order: number;
+  contentViewId?: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface CreateContentListDto {
   id?: number;
   name: string;
@@ -282,6 +357,7 @@ export interface CreateContentViewDto {
   contributorIds?: number[];
   sections: CreateContentSectionDto[];
   lists?: CreateContentListDto[];
+  forms?: CreateContentFormDto[];
 }
 
 export interface CreateContentSectionDto {
@@ -302,6 +378,36 @@ export interface CreateContentElementDto {
   properties?: ContentElementProperties;
   order?: number;
   isVisible?: boolean;
+}
+
+export interface CreateContentFormDto {
+  id?: number;
+  name: string;
+  description?: string;
+  submissionType?: FormSubmissionType;
+  submitUrl?: string;
+  successRedirect?: string;
+  errorRedirect?: string;
+  submissionSettings?: {
+    webhookHeaders?: Record<string, string>;
+    webhookMethod?: 'GET' | 'POST' | 'PUT' | 'PATCH';
+    webhookTimeout?: number;
+    emailTo?: string[];
+    emailSubject?: string;
+    emailTemplate?: string;
+    tableName?: string;
+    databaseConnection?: string;
+    functionId?: string;
+    functionVersion?: number;
+  };
+  status?: FormStatus;
+  isActive?: boolean;
+  requiresCaptcha?: boolean;
+  maxSubmissions?: number;
+  containerStyles?: ContainerStyles;
+  customStyles?: Record<string, any>;
+  elements?: CreateContentElementDto[];
+  order?: number;
 }
 
 export interface User {
@@ -362,12 +468,24 @@ export interface ReactNativeContentView {
   metadata?: Record<string, any>;
   version?: string;
   sections: ReactNativeContentSection[];
+  forms: ReactNativeContentForm[];
 }
 
 export interface ReactNativeContentSection {
   id: string;
   name: string;
   containerStyles: ContainerStyles;
+  elements: ReactNativeContentElement[];
+  order: number;
+}
+
+export interface ReactNativeContentForm {
+  id: string;
+  name: string;
+  description?: string;
+  status: FormStatus;
+  submissionType: FormSubmissionType;
+  submitUrl?: string;
   elements: ReactNativeContentElement[];
   order: number;
 }
@@ -407,3 +525,16 @@ export type NavigationRegistry = {
   push: (routeName: string, params?: any) => void;
   goBack: () => void;
 };
+
+export enum FormSubmissionType {
+  WEBHOOK = 'webhook',
+  EMAIL = 'email',
+  DATABASE = 'database',
+  FUNCTION = 'function',
+}
+
+export enum FormStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  MAINTENANCE = 'maintenance',
+}

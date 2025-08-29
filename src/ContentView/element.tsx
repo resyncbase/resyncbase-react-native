@@ -6,6 +6,8 @@ import type {
 } from '../types';
 import { getElementContent } from '../utils';
 import { onClick } from '../utils/onClick';
+import { ElementType } from '../types';
+import { FormRenderer } from '../FormElements';
 
 export const renderElement = (
   element: ContentElement,
@@ -101,6 +103,22 @@ export const renderElement = (
             height={element.styles.height || 100}
           />
         </TouchableOpacity>
+      );
+
+    // Form elements
+    case ElementType.INPUT:
+    case ElementType.SELECT:
+    case ElementType.CHECKBOX:
+    case ElementType.RADIO:
+    case ElementType.TEXTAREA:
+    case ElementType.FORM_SUBMIT:
+      return (
+        <FormRenderer
+          element={element}
+          value=""
+          onChange={() => {}}
+          onSubmit={() => {}}
+        />
       );
 
     default:
