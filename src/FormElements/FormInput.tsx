@@ -48,7 +48,7 @@ export const FormInput: React.FC<FormInputProps> = ({
       case 'url':
         return 'url';
       case 'search':
-        return 'search';
+        return 'default';
       default:
         return 'default';
     }
@@ -84,10 +84,14 @@ export const FormInput: React.FC<FormInputProps> = ({
             borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
             borderWidth: styles.borderWidth || 1,
             borderRadius: styles.borderRadius || 8,
-            padding: styles.padding || 12,
+            padding: styles.padding,
             margin: styles.margin || 0,
-            width: styles.width || '100%',
-            height: styles.height || 48,
+            // width: styles.width?.toString().includes('%')
+            //   ? styles.width
+            //   : Number(styles.width),
+            // height: styles.height?.toString().includes('%')
+            //   ? styles.height
+            //   : Number(styles.height),
           },
         ]}
         value={value}

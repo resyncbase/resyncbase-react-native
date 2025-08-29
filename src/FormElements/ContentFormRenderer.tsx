@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, Button } from 'react-native';
 import type { ContentForm, ContentElement } from '../types';
 import { FormRenderer } from './FormRenderer';
+import { Formik } from 'formik';
+import * as yup from 'yup';
 
 interface ContentFormRendererProps {
   form: ContentForm;
@@ -12,125 +14,8 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   form,
   onSubmit,
 }) => {
-  const [formValues, setFormValues] = useState<Record<string, any>>({});
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<
-    'idle' | 'success' | 'error'
-  >('idle');
-  const [submitMessage, setSubmitMessage] = useState('');
-
-  const handleFieldChange = (fieldName: string, value: any) => {
-    setFormValues((prev) => ({
-      ...prev,
-      [fieldName]: value,
-    }));
-
-    // Clear error when user starts typing
-    if (errors[fieldName]) {
-      setErrors((prev) => ({
-        ...prev,
-        [fieldName]: '',
-      }));
-    }
-  };
-
-  const handleFieldBlur = (fieldName: string) => {
-    setTouched((prev) => ({
-      ...prev,
-      [fieldName]: true,
-    }));
-  };
-
-  console.log('formValues', formValues);
-
-  const validateForm = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    form.elements.forEach((element) => {
-      if (element.name && element.properties?.required) {
-        const value = formValues[element.name];
-        if (!value || (typeof value === 'string' && value.trim() === '')) {
-          newErrors[element.name] = 'This field is required';
-        }
-      }
-    });
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) {
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-
-    try {
-      if (onSubmit) {
-        await onSubmit(formValues);
-        setSubmitStatus('success');
-        setSubmitMessage('Form submitted successfully!');
-
-        // Reset form after successful submission
-        setTimeout(() => {
-          setFormValues({});
-          setTouched({});
-          setSubmitStatus('idle');
-          setSubmitMessage('');
-        }, 3000);
-      } else {
-        // Default submission logic
-        if (form.submitUrl) {
-          const response = await fetch(form.submitUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formValues),
-          });
-
-          if (response.ok) {
-            setSubmitStatus('success');
-            setSubmitMessage('Form submitted successfully!');
-          } else {
-            throw new Error('Submission failed');
-          }
-        } else {
-          setSubmitStatus('success');
-          setSubmitMessage('Form submitted successfully!');
-        }
-      }
-    } catch (error) {
-      setSubmitStatus('error');
-      setSubmitMessage('Failed to submit form. Please try again.');
-      console.error('Form submission error:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const getFieldValue = (element: ContentElement): any => {
-    if (!element.name) return '';
-
-    const value = formValues[element.name];
-    if (value !== undefined) return value;
-
-    // Return default value if available
-    return element.properties?.defaultValue || '';
-  };
-
-  const getFieldError = (element: ContentElement): string | undefined => {
-    if (!element.name) return undefined;
-    return errors[element.name];
-  };
-
-  const isFieldTouched = (element: ContentElement): boolean => {
-    if (!element.name) return false;
-    return touched[element.name] || false;
+  const handleSubmit = async (values: Record<string, any>) => {
+    console.log('values', values);
   };
 
   // if (!form.isActive) {
@@ -147,35 +32,144 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
     (a, b) => (a.order || 0) - (b.order || 0)
   );
 
+  const initialValues = useMemo(() => {
+    return form.elements.reduce(
+      (acc, element) => {
+        acc[element.name!] = element.properties?.defaultValue || '';
+        return acc;
+      },
+      {} as Record<string, any>
+    );
+  }, [form.elements]);
+
+  const rules = form.elements.reduce(
+    (acc, element) => {
+      switch (element.properties?.inputMode) {
+        case 'text':
+        case 'email':
+        case 'url':
+        case 'search':
+          let textRules = yup.string();
+          if (element.name) {
+            if (element.properties?.required) {
+              textRules.required('This field is required');
+              console.log('required ====?', textRules);
+            }
+            if (element.properties?.minLength) {
+              textRules.min(
+                element.properties.minLength,
+                `Minimum length is ${element.properties.minLength}`
+              );
+            }
+            if (element.properties?.maxLength) {
+              textRules.max(
+                element.properties.maxLength,
+                `Maximum length is ${element.properties.maxLength}`
+              );
+            }
+            if (element.properties?.pattern) {
+              textRules.matches(
+                new RegExp(element.properties.pattern),
+                `Must match pattern ${element.properties.pattern}`
+              );
+            }
+            if (element.properties.inputMode === 'email') {
+              textRules.email(`Must be a valid email address`);
+            }
+            if (element.properties.inputMode === 'url') {
+              textRules.url(`Must be a valid URL`);
+            }
+            if (element.properties.inputMode === 'search') {
+              textRules.matches(/^\d+$/, `Must be a valid search query`);
+            }
+            acc[element.name] = textRules;
+          }
+          break;
+        case 'numeric':
+        case 'decimal':
+          let numberRules = yup.number();
+          if (element.name) {
+            if (element.properties?.required) {
+              numberRules.required('This field is required');
+            }
+            if (element.properties?.min) {
+              numberRules.min(
+                element.properties.min,
+                `Must be greater than ${element.properties.min}`
+              );
+            }
+            if (element.properties?.max) {
+              numberRules.max(
+                element.properties.max,
+                `Must be less than ${element.properties.max}`
+              );
+            }
+            if (element.properties.validationRules?.greaterThan) {
+              numberRules.moreThan(
+                element.properties.validationRules.greaterThan,
+                `Must be greater than ${element.properties.validationRules.greaterThan}`
+              );
+            }
+            if (element.properties.validationRules?.lessThan) {
+              numberRules.lessThan(
+                element.properties.validationRules.lessThan,
+                `Must be less than ${element.properties.validationRules.lessThan}`
+              );
+            }
+            acc[element.name] = numberRules;
+          }
+          break;
+        default:
+          break;
+      }
+      return acc;
+    },
+    {} as Record<string, yup.AnySchema>
+  );
+
+  // console.log('rules', rules);
+
   return (
-    <View style={[formStyles.container]}>
-      {sortedElements.map((element) => (
-        <FormRenderer
-          key={element.id || element.name}
-          element={element as ContentElement}
-          value={getFieldValue(element as ContentElement)}
-          onChange={(value) => handleFieldChange(element.name || '', value)}
-          onBlur={() => handleFieldBlur(element.name || '')}
-          onSubmit={handleSubmit}
-          error={getFieldError(element as ContentElement)}
-          touched={isFieldTouched(element as ContentElement)}
-          disabled={isSubmitting}
-          loading={isSubmitting}
-        />
-      ))}
+    <Formik
+      initialValues={initialValues}
+      onSubmit={handleSubmit}
+      enableReinitialize
+      validationSchema={yup.object().shape({
+        ...rules,
+      })}
+    >
+      {({
+        handleSubmit,
+        handleChange,
+        handleBlur,
+        values,
+        errors,
+        touched,
+        isSubmitting,
+      }) => {
+        console.log('errors', errors, values, touched);
+        return (
+          <View style={[formStyles.container]}>
+            {sortedElements.map((element) => (
+              <FormRenderer
+                key={element.id || element.name}
+                element={element as ContentElement}
+                value={values[element.name!]}
+                onChange={handleChange(element.name)}
+                onBlur={() => handleBlur(element.name)}
+                onSubmit={handleSubmit}
+                error={errors[element.name!] as string}
+                touched={touched[element.name!] as boolean | undefined}
+                disabled={isSubmitting}
+                loading={isSubmitting}
+              />
+            ))}
 
-      {submitStatus === 'success' && (
-        <View style={formStyles.successContainer}>
-          <Text style={formStyles.successText}>{submitMessage}</Text>
-        </View>
-      )}
-
-      {submitStatus === 'error' && (
-        <View style={formStyles.errorContainer}>
-          <Text style={formStyles.errorText}>{submitMessage}</Text>
-        </View>
-      )}
-    </View>
+            {/* <Button title="Submit" onPress={() => handleSubmit()} /> */}
+          </View>
+        );
+      }}
+    </Formik>
   );
 };
 
