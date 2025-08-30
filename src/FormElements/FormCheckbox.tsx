@@ -23,10 +23,8 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
 }) => {
   const properties = element.properties || {};
   const styles = element.styles || {};
-  
+
   const label = properties.label || element.name;
-  const required = properties.required || false;
-  const defaultValue = properties.defaultValue || false;
 
   const handleToggle = () => {
     if (!disabled) {
@@ -36,48 +34,44 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
   };
 
   return (
-    <View style={[formStyles.container, element.customStyles]}>
+    <View style={[element.styles, element.customStyles]}>
       <TouchableOpacity
         style={formStyles.checkboxContainer}
         onPress={handleToggle}
         disabled={disabled}
       >
-        <View style={[
-          formStyles.checkbox,
-          {
-            borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
-            borderWidth: styles.borderWidth || 2,
-            borderRadius: styles.borderRadius || 4,
-            backgroundColor: value ? (styles.backgroundColor || '#007AFF') : '#fff',
-            width: styles.width || 20,
-            height: styles.height || 20,
-          },
-          disabled && formStyles.disabled,
-        ]}>
+        <View
+          style={[
+            formStyles.checkbox,
+            // eslint-disable-next-line react-native/no-inline-styles
+            {
+              borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
+              borderWidth: styles.borderWidth || 2,
+              borderRadius: styles.borderRadius || 4,
+              backgroundColor: value
+                ? styles.backgroundColor || '#007AFF'
+                : '#fff',
+              width: styles.width || 20,
+              height: styles.height || 20,
+            },
+            disabled && formStyles.disabled,
+          ]}
+        >
           {value && (
-            <Text style={[
-              formStyles.checkmark,
-              { color: styles.color || '#fff' }
-            ]}>
+            <Text
+              style={[formStyles.checkmark, { color: styles.color || '#fff' }]}
+            >
               ✓
             </Text>
           )}
         </View>
-        
+
         <View style={formStyles.labelContainer}>
-          <Text style={[
-            formStyles.label,
-            { color: styles.color || '#333' }
-          ]}>
-            {label}
-            {required && <Text style={formStyles.required}> *</Text>}
-          </Text>
+          <Text style={[element.properties.labelStyle]}>{label}</Text>
         </View>
       </TouchableOpacity>
-      
-      {error && touched && (
-        <Text style={formStyles.errorText}>{error}</Text>
-      )}
+
+      {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
     </View>
   );
 };

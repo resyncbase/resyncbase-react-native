@@ -113,6 +113,7 @@ export interface ContentElementProperties {
   rows?: number;
   cols?: number;
   validationRules?: Record<string, any>;
+  labelStyle?: Record<string, any>;
 
   // General properties
   customProps?: Record<string, any>;
@@ -200,8 +201,8 @@ export interface ContentElement {
   type: ElementType;
   name: string;
   content: string;
-  styles: ContentElementStyles;
-  customStyles?: ContentElementStyles;
+  styles: Record<string, any>;
+  customStyles?: Record<string, any>;
   clickAction?: {
     actionType?: 'link' | 'navigation' | 'share' | 'props';
     actionValue?: string;
@@ -288,26 +289,40 @@ export interface ContentForm {
   description?: string;
   submissionType: FormSubmissionType;
   submitUrl?: string;
-  successRedirect?: string;
-  errorRedirect?: string;
   submissionSettings?: {
     // Webhook settings
     webhookHeaders?: Record<string, string>;
     webhookMethod?: 'GET' | 'POST' | 'PUT' | 'PATCH';
     webhookTimeout?: number;
 
-    // Email settings
-    emailTo?: string[];
-    emailSubject?: string;
-    emailTemplate?: string;
-
-    // Database settings
-    tableName?: string;
-    databaseConnection?: string;
-
     // Function settings
-    functionId?: string;
-    functionVersion?: number;
+    functionName?: string;
+  };
+  submittedSuccessAction?: {
+    type?: 'alert' | 'in_app_navigate' | 'out_app_navigate';
+    alertTitle?: string;
+    alertMessage?: string;
+    inAppNavigate?: {
+      routeName?: string;
+      params?: Record<string, any>;
+      type?: 'push' | 'navigate' | 'goBack';
+    };
+    outAppNavigate?: {
+      url?: string;
+    };
+  };
+  submittedErrorAction?: {
+    type?: 'alert' | 'in_app_navigate' | 'out_app_navigate';
+    alertTitle?: string;
+    alertMessage?: string;
+    inAppNavigate?: {
+      routeName?: string;
+      params?: Record<string, any>;
+      type?: 'push' | 'navigate' | 'goBack';
+    };
+    outAppNavigate?: {
+      url?: string;
+    };
   };
   status: FormStatus;
   isActive: boolean;
@@ -528,8 +543,6 @@ export type NavigationRegistry = {
 
 export enum FormSubmissionType {
   WEBHOOK = 'webhook',
-  EMAIL = 'email',
-  DATABASE = 'database',
   FUNCTION = 'function',
 }
 

@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Text, View, TouchableOpacity, Modal, FlatList, StyleSheet } from 'react-native';
+import {
+  Text,
+  View,
+  TouchableOpacity,
+  Modal,
+  FlatList,
+  StyleSheet,
+} from 'react-native';
 import type { ContentElement } from '../types';
 
 interface FormSelectProps {
@@ -23,15 +30,12 @@ export const FormSelect: React.FC<FormSelectProps> = ({
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const properties = element.properties || {};
-  const styles = element.styles || {};
-  
+
   const placeholder = properties.placeholder || 'Select an option';
   const label = properties.label || element.name;
-  const required = properties.required || false;
   const options = properties.options || [];
-  const defaultValue = properties.defaultValue || '';
 
-  const selectedOption = options.find(option => option.value === value);
+  const selectedOption = options.find((option) => option.value === value);
   const displayValue = selectedOption ? selectedOption.label : placeholder;
 
   const handleSelect = (optionValue: string) => {
@@ -47,46 +51,19 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   };
 
   return (
-    <View style={[formStyles.container, element.customStyles]}>
-      {label && (
-        <Text style={[formStyles.label, { color: styles.color || '#333' }]}>
-          {label}
-          {required && <Text style={formStyles.required}> *</Text>}
-        </Text>
-      )}
-      
+    <View style={[element.styles, element.customStyles]}>
+      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
+
       <TouchableOpacity
-        style={[
-          formStyles.select,
-          {
-            fontSize: styles.fontSize || 16,
-            color: value ? (styles.color || '#333') : '#999',
-            backgroundColor: styles.backgroundColor || '#fff',
-            borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
-            borderWidth: styles.borderWidth || 1,
-            borderRadius: styles.borderRadius || 8,
-            padding: styles.padding || 12,
-            margin: styles.margin || 0,
-            width: styles.width || '100%',
-            height: styles.height || 48,
-          },
-          disabled && formStyles.disabled,
-        ]}
+        style={[disabled && formStyles.disabled]}
         onPress={openModal}
         disabled={disabled}
       >
-        <Text style={[
-          formStyles.selectText,
-          { color: value ? (styles.color || '#333') : '#999' }
-        ]}>
-          {displayValue}
-        </Text>
+        <Text style={[element.properties.labelStyle]}>{displayValue}</Text>
         <Text style={formStyles.arrow}>▼</Text>
       </TouchableOpacity>
-      
-      {error && touched && (
-        <Text style={formStyles.errorText}>{error}</Text>
-      )}
+
+      {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
 
       <Modal
         visible={isVisible}
@@ -102,7 +79,7 @@ export const FormSelect: React.FC<FormSelectProps> = ({
                 <Text style={formStyles.closeButton}>✕</Text>
               </TouchableOpacity>
             </View>
-            
+
             <FlatList
               data={options}
               keyExtractor={(item) => item.value}
@@ -114,10 +91,12 @@ export const FormSelect: React.FC<FormSelectProps> = ({
                   ]}
                   onPress={() => handleSelect(item.value)}
                 >
-                  <Text style={[
-                    formStyles.optionText,
-                    item.value === value && formStyles.selectedOptionText,
-                  ]}>
+                  <Text
+                    style={[
+                      formStyles.optionText,
+                      item.value === value && formStyles.selectedOptionText,
+                    ]}
+                  >
                     {item.label}
                   </Text>
                 </TouchableOpacity>

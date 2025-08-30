@@ -1,5 +1,11 @@
 import React from 'react';
-import { Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  ActivityIndicator,
+  type ViewStyle,
+  type TextStyle,
+} from 'react-native';
 import type { ContentElement } from '../types';
 
 interface FormSubmitProps {
@@ -17,7 +23,7 @@ export const FormSubmit: React.FC<FormSubmitProps> = ({
 }) => {
   const properties = element.properties || {};
   const styles = element.styles || {};
-  
+
   const buttonText = properties.buttonText || element.content || 'Submit';
   const isDisabled = disabled || loading;
 
@@ -29,56 +35,26 @@ export const FormSubmit: React.FC<FormSubmitProps> = ({
 
   return (
     <TouchableOpacity
-      style={[
-        formStyles.button,
-        {
-          backgroundColor: isDisabled 
-            ? '#ccc' 
-            : (styles.backgroundColor || '#007AFF'),
-          borderColor: styles.borderColor || 'transparent',
-          borderWidth: styles.borderWidth || 0,
-          borderRadius: styles.borderRadius || 8,
-          padding: styles.padding || 16,
-          margin: styles.margin || 0,
-          width: styles.width || '100%',
-          height: styles.height || 48,
-          opacity: isDisabled ? 0.6 : 1,
-        },
-        element.customStyles,
-      ]}
+      style={[styles as ViewStyle, element.customStyles as ViewStyle]}
       onPress={handlePress}
       disabled={isDisabled}
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator 
-          color={styles.color || '#fff'} 
-          size="small" 
-        />
+        <ActivityIndicator color={styles.color || '#fff'} size="small" />
       ) : (
-        <Text style={[
-          formStyles.buttonText,
-          {
-            fontSize: styles.fontSize || 16,
-            fontWeight: styles.fontWeight || '600',
-            color: styles.color || '#fff',
-            textAlign: 'center',
-          },
-        ]}>
+        <Text
+          style={[
+            {
+              fontSize: styles.fontSize,
+              fontWeight: styles.fontWeight,
+              color: styles.color,
+            } as TextStyle,
+          ]}
+        >
           {buttonText}
         </Text>
       )}
     </TouchableOpacity>
   );
 };
-
-const formStyles = StyleSheet.create({
-  button: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  buttonText: {
-    textAlign: 'center',
-  },
-});

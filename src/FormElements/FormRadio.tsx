@@ -23,7 +23,7 @@ export const FormRadio: React.FC<FormRadioProps> = ({
 }) => {
   const properties = element.properties || {};
   const styles = element.styles || {};
-  
+
   const label = properties.label || element.name;
   const required = properties.required || false;
   const options = properties.options || [];
@@ -37,58 +37,58 @@ export const FormRadio: React.FC<FormRadioProps> = ({
   };
 
   return (
-    <View style={[formStyles.container, element.customStyles]}>
+    <View style={[element.styles, element.customStyles]}>
       {label && (
-        <Text style={[formStyles.groupLabel, { color: styles.color || '#333' }]}>
+        <Text style={[element.properties.labelStyle]}>
           {label}
           {required && <Text style={formStyles.required}> *</Text>}
         </Text>
       )}
-      
+
       {options.map((option) => (
         <TouchableOpacity
           key={option.value}
-          style={[
-            formStyles.radioContainer,
-            disabled && formStyles.disabled,
-          ]}
           onPress={() => handleSelect(option.value)}
           disabled={disabled || option.disabled}
         >
-          <View style={[
-            formStyles.radio,
-            {
-              borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
-              borderWidth: styles.borderWidth || 2,
-              width: styles.width || 20,
-              height: styles.height || 20,
-            },
-          ]}>
+          <View
+            style={[
+              // eslint-disable-next-line react-native/no-inline-styles
+              {
+                borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
+                borderWidth: styles.borderWidth || 2,
+                width: styles.width || 20,
+                height: styles.height || 20,
+              },
+            ]}
+          >
             {value === option.value && (
-              <View style={[
-                formStyles.radioDot,
-                {
-                  backgroundColor: styles.backgroundColor || '#007AFF',
-                  width: (styles.width || 20) * 0.6,
-                  height: (styles.height || 20) * 0.6,
-                },
-              ]} />
+              <View
+                style={[
+                  formStyles.radioDot,
+                  {
+                    backgroundColor: styles.backgroundColor || '#007AFF',
+                    width: (styles.width || 20) * 0.6,
+                    height: (styles.height || 20) * 0.6,
+                  },
+                ]}
+              />
             )}
           </View>
-          
-          <Text style={[
-            formStyles.optionLabel,
-            { color: styles.color || '#333' },
-            option.disabled && formStyles.disabledOption,
-          ]}>
+
+          <Text
+            style={[
+              formStyles.optionLabel,
+              { color: styles.color || '#333' },
+              option.disabled && formStyles.disabledOption,
+            ]}
+          >
             {option.label}
           </Text>
         </TouchableOpacity>
       ))}
-      
-      {error && touched && (
-        <Text style={formStyles.errorText}>{error}</Text>
-      )}
+
+      {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
     </View>
   );
 };

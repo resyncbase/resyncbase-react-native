@@ -66,12 +66,7 @@ export const FormInput: React.FC<FormInputProps> = ({
   return (
     //@ts-ignore
     <View style={[formStyles.container, element.customStyles]}>
-      {label && (
-        <Text style={[formStyles.label, { color: styles.color || '#333' }]}>
-          {label}
-          {required && <Text style={formStyles.required}> *</Text>}
-        </Text>
-      )}
+      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
 
       <TextInput
         style={[
@@ -106,6 +101,7 @@ export const FormInput: React.FC<FormInputProps> = ({
         editable={!disabled}
         maxLength={maxLength}
         multiline={false}
+        {...element.properties.customProps}
       />
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}

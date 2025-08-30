@@ -169,6 +169,8 @@ export const ResyncBaseContentView = ({
                     // Handle form submission here
                   }
                 }}
+                functionRegistry={functionRegistry}
+                navigationRegistry={navigationRegistry}
               />
             </View>
           );

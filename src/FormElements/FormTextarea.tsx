@@ -23,7 +23,6 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
 }) => {
   const properties = element.properties || {};
   const styles = element.styles || {};
-  
   const placeholder = properties.placeholder || '';
   const label = properties.label || element.name;
   const required = properties.required || false;
@@ -41,18 +40,13 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
 
   return (
     <View style={[formStyles.container, element.customStyles]}>
-      {label && (
-        <Text style={[formStyles.label, { color: styles.color || '#333' }]}>
-          {label}
-          {required && <Text style={formStyles.required}> *</Text>}
-        </Text>
-      )}
-      
+      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
+
       <TextInput
         style={[
-          formStyles.textarea,
+          // eslint-disable-next-line react-native/no-inline-styles
           {
-            fontSize: styles.fontSize || 16,
+            fontSize: styles.fontSize,
             color: styles.color || '#333',
             backgroundColor: styles.backgroundColor || '#fff',
             borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
@@ -76,16 +70,8 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
         maxLength={maxLength}
         scrollEnabled={true}
       />
-      
-      {error && touched && (
-        <Text style={formStyles.errorText}>{error}</Text>
-      )}
-      
-      {maxLength && (
-        <Text style={formStyles.characterCount}>
-          {value.length}/{maxLength} characters
-        </Text>
-      )}
+
+      {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
     </View>
   );
 };
