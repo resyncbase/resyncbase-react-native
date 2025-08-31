@@ -61,7 +61,7 @@ export const renderList = (
             justifyContent: list.containerStyles?.justifyContent,
             alignItems: list.containerStyles?.alignment,
             flexWrap: list.containerStyles?.flexWrap,
-            maxWidth: list.containerStyles?.maxWidth,
+            // maxWidth: list.containerStyles?.maxWidth,
             borderRadius: list.containerStyles?.borderRadius,
             backgroundColor: list.containerStyles?.backgroundColor,
           }}

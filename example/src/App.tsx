@@ -37,19 +37,16 @@ export default function App() {
             }}
           />
         </View>
-        <View>
-          {loaded && (
-            <ResyncBaseContentView
-              contentViewName="User Form 1"
-              functionRegistry={{
-                handleSectionClick: handleSectionClicked,
-              }}
-              onFormSubmit={(formData, form) => {
-                console.log('Form submitted:', formData, form);
-              }}
-            />
-          )}
-        </View>
+        {/* <View style={{ backgroundColor: 'brown', }}> */}
+        {loaded && (
+          <ResyncBaseContentView
+            contentViewName="User Form 1"
+            functionRegistry={{
+              handleSectionClick: handleSectionClicked,
+            }}
+          />
+        )}
+        {/* </View> */}
       </View>
     </SafeAreaView>
   );
@@ -58,6 +55,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    // backgroundColor: 'orange',
     alignItems: 'center',
     justifyContent: 'center',
   },

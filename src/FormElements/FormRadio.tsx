@@ -37,54 +37,51 @@ export const FormRadio: React.FC<FormRadioProps> = ({
   };
 
   return (
-    <View style={[element.styles, element.customStyles]}>
-      {label && (
-        <Text style={[element.properties.labelStyle]}>
-          {label}
-          {required && <Text style={formStyles.required}> *</Text>}
-        </Text>
-      )}
+    <View>
+      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
 
       {options.map((option) => (
         <TouchableOpacity
           key={option.value}
           onPress={() => handleSelect(option.value)}
           disabled={disabled || option.disabled}
+          style={[
+            element.styles,
+            element.customStyles,
+            (disabled || option.disabled) && formStyles.disabled,
+            { flexDirection: 'row', alignItems: 'center', gap: 6 },
+          ]}
         >
           <View
             style={[
               // eslint-disable-next-line react-native/no-inline-styles
               {
-                borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
+                borderColor: error ? '#ff0000' : '#ddd',
+                borderRadius: 10,
                 borderWidth: styles.borderWidth || 2,
-                width: styles.width || 20,
-                height: styles.height || 20,
+                width: 20,
+                height: 20,
+                justifyContent: 'center',
+                alignItems: 'center',
+                // backgroundColor: 'gold',
               },
             ]}
           >
             {value === option.value && (
               <View
                 style={[
-                  formStyles.radioDot,
                   {
-                    backgroundColor: styles.backgroundColor || '#007AFF',
-                    width: (styles.width || 20) * 0.6,
-                    height: (styles.height || 20) * 0.6,
+                    backgroundColor: '#007AFF',
+                    width: 12,
+                    height: 12,
+                    borderRadius: 6,
                   },
                 ]}
               />
             )}
           </View>
 
-          <Text
-            style={[
-              formStyles.optionLabel,
-              { color: styles.color || '#333' },
-              option.disabled && formStyles.disabledOption,
-            ]}
-          >
-            {option.label}
-          </Text>
+          <Text style={element.properties.labelStyle}>{option.label}</Text>
         </TouchableOpacity>
       ))}
 

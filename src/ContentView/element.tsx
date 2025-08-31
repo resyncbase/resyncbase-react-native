@@ -61,8 +61,12 @@ export const renderElement = (
               borderRadius: styles.borderRadius,
               borderWidth: styles.borderWidth,
               borderColor: styles.borderColor,
-              width: Number(styles.width),
-              height: Number(styles.height),
+              width: styles.width.toString().includes('%')
+                ? styles.width
+                : Number(styles.width),
+              height: styles.height.toString().includes('%')
+                ? styles.height
+                : Number(styles.height),
               margin: styles.margin || 0,
             },
           ]}

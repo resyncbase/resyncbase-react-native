@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, Fragment } from 'react';
 import {
   View,
   Text,
@@ -39,8 +39,6 @@ interface ResyncBaseContentViewProps {
   // Enhanced props for dynamic function handling
   functionRegistry?: FunctionRegistry;
   navigationRegistry?: NavigationRegistry;
-  // Form handling
-  onFormSubmit?: (formData: Record<string, any>, form: ContentForm) => void;
 }
 
 export const ResyncBaseContentView = ({
@@ -54,7 +52,6 @@ export const ResyncBaseContentView = ({
   emptyComponent,
   functionRegistry,
   navigationRegistry,
-  onFormSubmit,
 }: ResyncBaseContentViewProps) => {
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState<ContentView | null>(null);
@@ -141,51 +138,45 @@ export const ResyncBaseContentView = ({
   }
 
   return (
-    <ScrollView contentContainerStyle={[style]} nestedScrollEnabled>
-      {allSections.map((s) => {
-        // @ts-ignore
-        if (s?.isList) {
-          return (
-            <View key={s.id}>
-              {renderList(
-                s as ContentList,
-                functionRegistry,
-                navigationRegistry
-              )}
-            </View>
-          );
-        }
-        // @ts-ignore
-        if (s?.isForm) {
-          return (
-            <View key={s.id}>
-              <ContentFormRenderer
-                form={s as ContentForm}
-                onSubmit={async (formData) => {
-                  if (onFormSubmit) {
-                    onFormSubmit(formData, s as ContentForm);
-                  } else {
-                    console.log('Form submitted:', formData);
-                    // Handle form submission here
-                  }
-                }}
-                functionRegistry={functionRegistry}
-                navigationRegistry={navigationRegistry}
-              />
-            </View>
-          );
-        }
+    // <ScrollView
+    //   contentContainerStyle={[
+    //     { width: '100%', backgroundColor: 'green' },
+    //     style,
+    //   ]}
+    //   nestedScrollEnabled
+    // >
+    allSections.map((s) => {
+      // @ts-ignore
+      if (s?.isList) {
         return (
-          <View key={s.id}>
-            {renderSection(
-              s as ContentSection,
-              functionRegistry,
-              navigationRegistry
-            )}
-          </View>
+          <Fragment key={`${s.order}`}>
+            {renderList(s as ContentList, functionRegistry, navigationRegistry)}
+          </Fragment>
         );
-      })}
-    </ScrollView>
+      }
+      // @ts-ignore
+      if (s?.isForm) {
+        return (
+          <Fragment key={`${s.order}`}>
+            <ContentFormRenderer
+              form={s as ContentForm}
+              functionRegistry={functionRegistry}
+              navigationRegistry={navigationRegistry}
+            />
+          </Fragment>
+        );
+      }
+      return (
+        <Fragment key={`${s.order}`}>
+          {renderSection(
+            s as ContentSection,
+            functionRegistry,
+            navigationRegistry
+          )}
+        </Fragment>
+      );
+    })
+    // </ScrollView>
   );
 };
 

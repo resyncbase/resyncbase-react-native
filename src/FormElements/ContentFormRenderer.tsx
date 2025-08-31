@@ -352,10 +352,11 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
     {} as Record<string, yup.AnySchema>
   );
 
-  console.log('rules', rules);
+  // console.log('rules', JSON.stringify(form, null, 2));
 
   return (
     <Formik
+      key={form.id}
       initialValues={initialValues}
       onSubmit={onSubmit}
       enableReinitialize
@@ -375,7 +376,17 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
       }) => {
         console.log('errors', errors, values, touched);
         return (
-          <View style={[formStyles.container]}>
+          <View
+            style={[
+              {
+                ...form.containerStyles,
+                width: form.containerStyles.width?.toString().includes('%')
+                  ? form.containerStyles.width
+                  : form?.containerStyles?.width,
+              },
+              form.customStyles,
+            ]}
+          >
             {sortedElements.map((element) => (
               <FormRenderer
                 key={element.id || element.name}
@@ -401,54 +412,3 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
     </Formik>
   );
 };
-
-const formStyles = StyleSheet.create({
-  container: {
-    padding: 16,
-    backgroundColor: '#fff',
-  },
-  formTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#333',
-  },
-  formDescription: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 24,
-    lineHeight: 22,
-  },
-  inactiveMessage: {
-    fontSize: 16,
-    color: '#999',
-    textAlign: 'center',
-    fontStyle: 'italic',
-  },
-  successContainer: {
-    backgroundColor: '#d4edda',
-    borderColor: '#c3e6cb',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 16,
-  },
-  successText: {
-    color: '#155724',
-    fontSize: 14,
-    textAlign: 'center',
-  },
-  errorContainer: {
-    backgroundColor: '#f8d7da',
-    borderColor: '#f5c6cb',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 16,
-  },
-  errorText: {
-    color: '#721c24',
-    fontSize: 14,
-    textAlign: 'center',
-  },
-});

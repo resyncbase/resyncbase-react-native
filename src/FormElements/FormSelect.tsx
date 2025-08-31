@@ -51,16 +51,15 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   };
 
   return (
-    <View style={[element.styles, element.customStyles]}>
+    <View>
       {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
 
       <TouchableOpacity
-        style={[disabled && formStyles.disabled]}
+        style={[element.styles, element.customStyles]}
         onPress={openModal}
         disabled={disabled}
       >
         <Text style={[element.properties.labelStyle]}>{displayValue}</Text>
-        <Text style={formStyles.arrow}>▼</Text>
       </TouchableOpacity>
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}

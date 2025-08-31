@@ -39,24 +39,19 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
   };
 
   return (
-    <View style={[formStyles.container, element.customStyles]}>
+    <View>
       {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
 
       <TextInput
         style={[
-          // eslint-disable-next-line react-native/no-inline-styles
           {
-            fontSize: styles.fontSize,
-            color: styles.color || '#333',
-            backgroundColor: styles.backgroundColor || '#fff',
-            borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
-            borderWidth: styles.borderWidth || 1,
-            borderRadius: styles.borderRadius || 8,
-            padding: styles.padding || 12,
-            margin: styles.margin || 0,
-            width: styles.width || '100%',
-            height: calculateHeight(),
+            // fontSize: styles.fontSize,
+            // color: styles.color || '#333',
+            // height: calculateHeight(),
+            minHeight: 80,
           },
+          element.styles,
+          element.customStyles,
         ]}
         value={value}
         onChangeText={onChange}

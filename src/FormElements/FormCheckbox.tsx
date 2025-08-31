@@ -5,7 +5,7 @@ import type { ContentElement } from '../types';
 interface FormCheckboxProps {
   element: ContentElement;
   value: boolean;
-  onChange: (value: boolean) => void;
+  onChange: (value: string) => void;
   onBlur?: () => void;
   error?: string;
   touched?: boolean;
@@ -28,45 +28,46 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
 
   const handleToggle = () => {
     if (!disabled) {
-      onChange(!value);
+      onChange(value ? '' : '1');
       if (onBlur) onBlur();
     }
   };
 
   return (
-    <View style={[element.styles, element.customStyles]}>
+    <View>
       <TouchableOpacity
-        style={formStyles.checkboxContainer}
+        style={[
+          element.styles,
+          element.customStyles,
+          { flexDirection: 'row', alignItems: 'center', gap: 6 },
+        ]}
         onPress={handleToggle}
         disabled={disabled}
       >
         <View
           style={[
-            formStyles.checkbox,
             // eslint-disable-next-line react-native/no-inline-styles
             {
-              borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
-              borderWidth: styles.borderWidth || 2,
-              borderRadius: styles.borderRadius || 4,
+              borderColor: error ? '#ff0000' : '#ddd',
+              borderWidth: 2,
+              borderRadius: 4,
               backgroundColor: value
                 ? styles.backgroundColor || '#007AFF'
                 : '#fff',
-              width: styles.width || 20,
-              height: styles.height || 20,
+              width: 20,
+              height: 20,
+              justifyContent: 'center',
+              alignItems: 'center',
             },
             disabled && formStyles.disabled,
           ]}
         >
           {value && (
-            <Text
-              style={[formStyles.checkmark, { color: styles.color || '#fff' }]}
-            >
-              ✓
-            </Text>
+            <Text style={[formStyles.checkmark, { color: '#000' }]}>✓</Text>
           )}
         </View>
 
-        <View style={formStyles.labelContainer}>
+        <View>
           <Text style={[element.properties.labelStyle]}>{label}</Text>
         </View>
       </TouchableOpacity>

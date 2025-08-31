@@ -64,7 +64,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
       return (
         <FormCheckbox
           element={element}
-          value={value || false}
+          value={value}
           onChange={onChange}
           onBlur={onBlur}
           error={error}

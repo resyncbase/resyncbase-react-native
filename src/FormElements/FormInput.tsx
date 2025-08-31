@@ -65,30 +65,19 @@ export const FormInput: React.FC<FormInputProps> = ({
 
   return (
     //@ts-ignore
-    <View style={[formStyles.container, element.customStyles]}>
+    <View
+      style={{
+        width: element.styles?.width.toString().includes('%')
+          ? element.styles?.width
+          : element?.styles?.width
+            ? +element?.styles?.width
+            : '100%',
+      }}
+    >
       {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
 
       <TextInput
-        style={[
-          formStyles.input,
-          // eslint-disable-next-line react-native/no-inline-styles
-          {
-            fontSize: styles.fontSize || 16,
-            color: styles.color || '#333',
-            backgroundColor: styles.backgroundColor || '#fff',
-            borderColor: error ? '#ff0000' : styles.borderColor || '#ddd',
-            borderWidth: styles.borderWidth || 1,
-            borderRadius: styles.borderRadius || 8,
-            padding: styles.padding,
-            margin: styles.margin || 0,
-            // width: styles.width?.toString().includes('%')
-            //   ? styles.width
-            //   : Number(styles.width),
-            // height: styles.height?.toString().includes('%')
-            //   ? styles.height
-            //   : Number(styles.height),
-          },
-        ]}
+        style={[element.styles, element.customStyles]}
         value={value}
         onChangeText={onChange}
         onBlur={onBlur}
