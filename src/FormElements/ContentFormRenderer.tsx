@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Linking, Alert, ScrollView } from 'react-native';
+import * as Yup from 'yup';
 import type {
   ContentItem,
   NavigationRegistry,
@@ -155,16 +156,146 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   // Sort form elements by order
   const sortedElements = formElements.sort((a, b) => a.order - b.order);
 
+  const elementWithValidationRules = formElements.filter((element) => {
+    const elementData = element.data as FormProperty;
+    return (
+      elementData?.required ||
+      elementData?.minLength ||
+      elementData?.maxLength ||
+      elementData?.min !== undefined ||
+      elementData?.max !== undefined ||
+      elementData?.pattern ||
+      (elementData?.validationRules &&
+        Object.keys(elementData.validationRules).length > 0)
+    );
+  });
+
   const initialValues = useMemo(() => {
-    return formElements.reduce(
+    return formElements
+      .filter((element) =>
+        ['input', 'select', 'checkbox', 'radio', 'textarea'].includes(
+          element.elementType as string
+        )
+      )
+      .reduce(
+        (acc, element) => {
+          const elementData = element.data as FormProperty;
+
+          // Set appropriate default values based on element type
+          if (
+            element.elementType === 'checkbox' ||
+            element.elementType === 'radio'
+          ) {
+            acc[element.name] = elementData?.defaultValue || false;
+          } else if (element.elementType === 'select') {
+            acc[element.name] = elementData?.defaultValue || '';
+          } else {
+            acc[element.name] = elementData?.defaultValue || '';
+          }
+          return acc;
+        },
+        {} as Record<string, any>
+      );
+  }, [formElements]);
+
+  const validationSchema = useMemo(() => {
+    return elementWithValidationRules.reduce(
       (acc, element) => {
-        const elementData = element.data as any;
-        acc[element.name] = elementData.properties?.defaultValue || '';
+        const elementData = element.data as FormProperty;
+
+        if (!element.name) return acc;
+
+        switch (elementData?.inputMode) {
+          case 'text':
+          case 'email':
+          case 'url':
+          case 'search':
+            let textRules = Yup.string();
+
+            if (elementData?.required) {
+              textRules = textRules.required('This field is required');
+            }
+            if (elementData?.minLength) {
+              textRules = textRules.min(
+                elementData.minLength,
+                `Minimum length is ${elementData.minLength}`
+              );
+            }
+            if (elementData?.maxLength) {
+              textRules = textRules.max(
+                elementData.maxLength,
+                `Maximum length is ${elementData.maxLength}`
+              );
+            }
+            if (elementData?.pattern) {
+              textRules = textRules.matches(
+                new RegExp(elementData.pattern),
+                `Must match pattern ${elementData.pattern}`
+              );
+            }
+            if (elementData.inputMode === 'email') {
+              textRules = textRules.email(`Must be a valid email address`);
+            }
+            if (elementData.inputMode === 'url') {
+              textRules = textRules.url(`Must be a valid URL`);
+            }
+            if (elementData.inputMode === 'search') {
+              textRules = textRules.matches(
+                /^\d+$/,
+                `Must be a valid search query`
+              );
+            }
+            acc[element.name] = textRules;
+            break;
+
+          case 'numeric':
+          case 'decimal':
+            let numberRules = Yup.number();
+
+            if (elementData?.required) {
+              numberRules = numberRules.required('This field is required');
+            }
+            if (elementData?.min !== undefined) {
+              numberRules = numberRules.min(
+                elementData.min,
+                `Must be greater than or equal to ${elementData.min}`
+              );
+            }
+            if (elementData?.max !== undefined) {
+              numberRules = numberRules.max(
+                elementData.max,
+                `Must be less than or equal to ${elementData.max}`
+              );
+            }
+            if (elementData?.validationRules?.greaterThan) {
+              numberRules = numberRules.moreThan(
+                elementData.validationRules.greaterThan,
+                `Must be greater than ${elementData.validationRules.greaterThan}`
+              );
+            }
+            if (elementData?.validationRules?.lessThan) {
+              numberRules = numberRules.lessThan(
+                elementData.validationRules.lessThan,
+                `Must be less than ${elementData.validationRules.lessThan}`
+              );
+            }
+            acc[element.name] = numberRules;
+            break;
+
+          default:
+            // For other element types, create basic validation if required
+            if (elementData?.required) {
+              acc[element.name] = Yup.string().required(
+                'This field is required'
+              );
+            }
+            break;
+        }
         return acc;
       },
-      {} as Record<string, any>
+      {} as Record<string, Yup.AnySchema>
     );
-  }, [formElements]);
+  }, [elementWithValidationRules]);
 
   return (
     <Formik
@@ -172,17 +303,22 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
       initialValues={initialValues}
       onSubmit={onSubmit}
       enableReinitialize
-      validateOnMount
+      // validateOnMount
+      validationSchema={Yup.object().shape({
+        ...validationSchema,
+      })}
     >
       {({
         handleSubmit,
         handleChange,
         handleBlur,
+        setFieldTouched,
         values,
         errors,
         touched,
         isSubmitting,
       }) => {
+        console.log('errors', errors, touched);
         return form.isScrollable ? (
           <ScrollView
             // showsHorizontalScrollIndicator={false}
@@ -205,7 +341,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
                 element={element as any} // Cast to ContentElement for now
                 value={values[element.name]}
                 onChange={handleChange(element.name)}
-                onBlur={() => handleBlur(element.name)}
+                onBlur={() => setFieldTouched(element.name)}
                 onSubmit={handleSubmit}
                 error={errors[element.name] as string}
                 touched={touched[element.name] as boolean | undefined}
@@ -234,7 +370,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
                 element={element as any} // Cast to ContentElement for now
                 value={values[element.name]}
                 onChange={handleChange(element.name)}
-                onBlur={() => handleBlur(element.name)}
+                onBlur={() => setFieldTouched(element.name)}
                 onSubmit={handleSubmit}
                 error={errors[element.name] as string}
                 touched={touched[element.name] as boolean | undefined}
