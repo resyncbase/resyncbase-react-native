@@ -1,29 +1,32 @@
-import { View, Pressable, FlatList, StyleSheet } from 'react-native';
+import { View, Pressable, FlatList, StyleSheet, Text } from 'react-native';
 import type {
-  ContentList,
+  ContentItem,
   FunctionRegistry,
   NavigationRegistry,
+  ListProperty,
 } from '../types';
-import { renderElement } from './element';
+import { renderSection } from './section';
 import { onClick } from '../utils/onClick';
+import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
+import { Fragment } from 'react/jsx-runtime';
 
 export const renderList = (
-  list: ContentList,
+  list: ContentItem,
+  getChildren: (parentItemId: string) => ContentItem[],
   functionRegistry?: FunctionRegistry,
   navigationRegistry?: NavigationRegistry
 ) => {
-  if (!list.items || list.items.length === 0) {
-    return null;
-  }
+  const listData = list.data as ListProperty;
+  const hasData = listData.data && listData.data.length > 0;
 
-  const templateItem = list.items[0]; // Use first item as template
-  if (!templateItem) return null;
-
-  const hasData = list.data && list.data.length > 0;
+  // Get template section (should be 1 section that contains elements or other sections)
+  const templateSections = getChildren(list.itemId);
+  const templateSection = templateSections[0]; // List should have exactly 1 template section
 
   const handleClick = (dataItem: Record<string, any>) => {
+    const listDataWithClick = listData as any;
     onClick({
-      clickAction: list?.clickAction || null,
+      clickAction: listDataWithClick?.clickAction || null,
       functionRegistry,
       navigationRegistry,
       dataItem,
@@ -31,14 +34,21 @@ export const renderList = (
   };
 
   if (!hasData) {
-    // Show template preview
+    // Show template preview when no data
     return (
-      <View key={`list-${list.id}`} style={styles.templatePreview}>
-        {templateItem.elements.map((element) => (
-          <View key={`${element.id}-template`}>
-            {renderElement(element, {}, functionRegistry, navigationRegistry)}
-          </View>
-        ))}
+      <View key={`list-${list.itemId}`} style={styles.templatePreview}>
+        {templateSection ? (
+          <Fragment key={`${templateSection.itemId}-template`}>
+            {renderSection(
+              templateSection,
+              getChildren,
+              functionRegistry,
+              navigationRegistry
+            )}
+          </Fragment>
+        ) : (
+          <Text style={styles.emptyText}>No template section found</Text>
+        )}
       </View>
     );
   }
@@ -54,28 +64,29 @@ export const renderList = (
     return (
       <Pressable onPress={() => handleClick(dataItem)}>
         <View
-          key={`list-item-${index}`}
-          style={{
-            flexDirection: list.containerStyles?.layout,
-            padding: list.containerStyles?.padding,
-            justifyContent: list.containerStyles?.justifyContent,
-            alignItems: list.containerStyles?.alignment,
-            flexWrap: list.containerStyles?.flexWrap,
-            // maxWidth: list.containerStyles?.maxWidth,
-            borderRadius: list.containerStyles?.borderRadius,
-            backgroundColor: list.containerStyles?.backgroundColor,
-          }}
+          style={[
+            ...[
+              getLayoutStyles(listData.styles),
+              getLayoutStyles(listData?.customStyles || {}),
+            ],
+            ...[
+              getViewStyles(listData.styles),
+              getViewStyles(listData?.customStyles || {}),
+            ],
+          ]}
+          {...listData.customProps}
         >
-          {templateItem.elements.map((element) => (
-            <View key={`${element.id}-${index}`}>
-              {renderElement(
-                element,
-                dataItem,
+          {templateSection ? (
+            <Fragment key={`${templateSection.itemId}-${index}`}>
+              {renderSection(
+                templateSection,
+                getChildren,
                 functionRegistry,
-                navigationRegistry
+                navigationRegistry,
+                dataItem // Pass data item for data binding
               )}
-            </View>
-          ))}
+            </Fragment>
+          ) : null}
         </View>
       </Pressable>
     );
@@ -83,30 +94,17 @@ export const renderList = (
 
   return (
     <FlatList
-      data={list.data}
-      renderItem={(i) => {
-        return renderListItem({
-          item: list?.data?.[i.index]!,
-          index: i.index,
-        });
-        // return listViews
-      }}
+      data={listData.data}
+      renderItem={renderListItem}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        ...list.containerStyles,
-        flexDirection: list.containerStyles?.layout,
-        // gap: list.containerStyles?.gap,
-        padding: list.containerStyles?.padding,
-        justifyContent: list.containerStyles?.justifyContent || 'flex-start',
-        alignItems: list.containerStyles?.alignment || 'flex-start',
-        flexWrap: list.containerStyles?.flexWrap || 'nowrap',
-        maxWidth: list.containerStyles?.maxWidth,
-        borderRadius: list.containerStyles?.borderRadius,
-        backgroundColor: list.containerStyles?.backgroundColor,
-      }}
+      showsHorizontalScrollIndicator={false}
       ItemSeparatorComponent={() => (
-        <View style={{ height: list?.containerStyles?.gap || 0 }} />
+        <View style={{ height: listData?.styles?.gap || 0 }} />
       )}
+      contentContainerStyle={{
+        ...getLayoutStyles(listData.styles),
+        ...getViewStyles(listData.styles),
+      }}
     />
   );
 };

@@ -11675,8 +11675,8 @@ __metadata:
 
 "resyncbase@github:ifeoluwak/resyncbase-js":
   version: 1.0.0
-  resolution: "resyncbase@https://github.com/ifeoluwak/resyncbase-js.git#commit=3121fb5aa9ac29a0d70e0a459d6e9abd2cba01d7"
-  checksum: 93cbee0ec9d846b68b803b327896c6c931644759275e1cb6e2ed7d3c4e65aae7b5e57ef47205e1e7d7faa2b79cabf947969549f2ef59658a9dad2583e5171a17
+  resolution: "resyncbase@https://github.com/ifeoluwak/resyncbase-js.git#commit=57f795566287e6d52fe7c4bb21382986c2f9211b"
+  checksum: 0ea3be997bedf76b43c9b9a8dbc2b579272afe20f47a2429bc9f89790635f547eb77a2bbe8d9510a3eacb7ce6eeb3e3862046e59f4883de571259d8217a86ae7
   languageName: node
   linkType: hard
 

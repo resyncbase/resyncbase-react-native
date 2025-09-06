@@ -1,15 +1,12 @@
 import React from 'react';
-import type { ContentElement } from '../types';
-import { ElementType } from '../types';
+import { type ContentItem } from '../types';
 import { FormInput } from './FormInput';
 import { FormSelect } from './FormSelect';
 import { FormCheckbox } from './FormCheckbox';
 import { FormRadio } from './FormRadio';
 import { FormTextarea } from './FormTextarea';
-import { FormSubmit } from './FormSubmit';
-
 interface FormRendererProps {
-  element: ContentElement;
+  element: ContentItem;
   value: any;
   onChange: (value: any) => void;
   onBlur?: () => void;
@@ -31,10 +28,10 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
   disabled,
   loading,
 }) => {
-  const type = element.type;
+  const type = element.elementType;
 
   switch (type) {
-    case ElementType.INPUT:
+    case 'input':
       return (
         <FormInput
           element={element}
@@ -47,7 +44,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
         />
       );
 
-    case ElementType.SELECT:
+    case 'select':
       return (
         <FormSelect
           element={element}
@@ -60,7 +57,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
         />
       );
 
-    case ElementType.CHECKBOX:
+    case 'checkbox':
       return (
         <FormCheckbox
           element={element}
@@ -73,7 +70,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
         />
       );
 
-    case ElementType.RADIO:
+    case 'radio':
       return (
         <FormRadio
           element={element}
@@ -86,7 +83,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
         />
       );
 
-    case ElementType.TEXTAREA:
+    case 'textarea':
       return (
         <FormTextarea
           element={element}
@@ -98,17 +95,6 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           disabled={disabled}
         />
       );
-
-    case ElementType.FORM_SUBMIT:
-      return (
-        <FormSubmit
-          element={element}
-          onSubmit={onSubmit || (() => {})}
-          disabled={disabled}
-          loading={loading}
-        />
-      );
-
     default:
       console.warn(`Unsupported form element type: ${type}`);
       return null;

@@ -1,49 +1,53 @@
 import { Text, TouchableOpacity, Image } from 'react-native';
 import type {
-  ContentElement,
+  ContentItem,
   FunctionRegistry,
   NavigationRegistry,
 } from '../types';
 import { getElementContent } from '../utils';
 import { onClick } from '../utils/onClick';
-import { ElementType } from '../types';
 import { FormRenderer } from '../FormElements';
+import {
+  getLayoutStyles,
+  getTextStyles,
+  getViewStyles,
+} from '../utils/styleKeys';
 
 export const renderElement = (
-  element: ContentElement,
+  element: ContentItem,
   dataItem?: Record<string, any>,
   functionRegistry?: FunctionRegistry,
   navigationRegistry?: NavigationRegistry
 ) => {
   if (!element.isVisible) return null;
 
-  const styles = element.styles || {};
-  const properties = element.properties || {};
+  const elementData = element.data as any;
+  const properties = elementData.properties || {};
   const elementContent = getElementContent(element, dataItem || {});
 
   const handleClick = () => {
     onClick({
-      clickAction: element?.clickAction || null,
+      clickAction: elementData?.clickAction || null,
       functionRegistry,
       navigationRegistry,
     });
   };
 
-  switch (element.type) {
+  switch (element.elementType) {
     case 'text':
       return (
         <Text
-          style={{
-            ...{
-              fontFamily: styles.fontFamily || 'System',
-              fontSize: styles.fontSize || 14,
-              fontWeight: styles.fontWeight || 'normal',
-              textTransform: styles.textTransform || 'none',
-              fontStyle: styles.fontStyle || 'normal',
-              color: styles.color,
-            },
-            ...element.customStyles,
-          }}
+          style={[
+            ...[
+              getTextStyles(elementData.styles),
+              getTextStyles(elementData?.customStyles || {}),
+            ],
+            ...[
+              getViewStyles(elementData.styles),
+              getViewStyles(elementData?.customStyles || {}),
+            ],
+          ]}
+          {...elementData.customProps}
         >
           {elementContent}
         </Text>
@@ -52,37 +56,29 @@ export const renderElement = (
     case 'button':
       return (
         <TouchableOpacity
-          key={element.id}
+          key={element.itemId}
           style={[
-            {
-              backgroundColor: styles.backgroundColor,
-              opacity: styles.opacity,
-              padding: styles.padding,
-              borderRadius: styles.borderRadius,
-              borderWidth: styles.borderWidth,
-              borderColor: styles.borderColor,
-              width: styles.width.toString().includes('%')
-                ? styles.width
-                : Number(styles.width),
-              height: styles.height.toString().includes('%')
-                ? styles.height
-                : Number(styles.height),
-              margin: styles.margin || 0,
-            },
+            ...[
+              getLayoutStyles(elementData.styles),
+              getLayoutStyles(elementData?.customStyles || {}),
+            ],
+            ...[
+              getViewStyles(elementData.styles),
+              getViewStyles(elementData?.customStyles || {}),
+            ],
           ]}
           onPress={handleClick}
+          {...elementData.customProps}
         >
           <Text
             style={[
-              {
-                fontSize: styles.fontSize || 14,
-                fontWeight: styles.fontWeight || 'normal',
-                fontFamily: styles.fontFamily || 'System',
-                textTransform: styles.textTransform,
-                fontStyle: styles.fontStyle,
-                color: styles.color,
-              } as Text['props']['style'],
+              ...[
+                getTextStyles(elementData.styles),
+                getTextStyles(elementData?.customStyles || {}),
+                { textAlign: 'center' },
+              ],
             ]}
+            {...elementData.customProps}
           >
             {elementContent}
           </Text>
@@ -91,34 +87,33 @@ export const renderElement = (
 
     case 'image':
       return (
-        <TouchableOpacity key={element.id} onPress={handleClick}>
+        <TouchableOpacity key={element.itemId} onPress={handleClick}>
           <Image
             source={{ uri: properties.imageUrl }}
-            style={{
-              ...{
-                resizeMode: element.styles.objectFit || 'contain',
-                borderRadius: element.styles.borderRadius || 0,
-                borderWidth: element.styles.borderWidth || 0,
-                borderColor: element.styles.borderColor || 'transparent',
-              },
-              ...element.customStyles,
-            }}
-            width={element.styles.width || 100}
-            height={element.styles.height || 100}
+            style={[
+              ...[
+                getLayoutStyles(elementData.styles),
+                getLayoutStyles(elementData?.customStyles || {}),
+              ],
+              ...[
+                getViewStyles(elementData.styles),
+                getViewStyles(elementData?.customStyles || {}),
+              ],
+            ]}
+            {...elementData.customProps}
           />
         </TouchableOpacity>
       );
 
     // Form elements
-    case ElementType.INPUT:
-    case ElementType.SELECT:
-    case ElementType.CHECKBOX:
-    case ElementType.RADIO:
-    case ElementType.TEXTAREA:
-    case ElementType.FORM_SUBMIT:
+    case 'input':
+    case 'select':
+    case 'checkbox':
+    case 'radio':
+    case 'textarea':
       return (
         <FormRenderer
-          element={element}
+          element={element as any} // Cast to ContentElement for FormRenderer compatibility
           value=""
           onChange={() => {}}
           onSubmit={() => {}}
@@ -126,7 +121,7 @@ export const renderElement = (
       );
 
     default:
-      console.warn(`Unknown element type: ${element.type}`);
+      console.warn(`Unknown element type: ${element.elementType}`);
       return null;
   }
 };

@@ -1,9 +1,9 @@
 import React from 'react';
 import { TextInput, Text, View, StyleSheet } from 'react-native';
-import type { ContentElement } from '../types';
+import type { ContentItem, FormProperty } from '../types';
 
 interface FormTextareaProps {
-  element: ContentElement;
+  element: ContentItem;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -21,42 +21,31 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
   touched,
   disabled,
 }) => {
-  const properties = element.properties || {};
-  const styles = element.styles || {};
-  const placeholder = properties.placeholder || '';
-  const label = properties.label || element.name;
-  const required = properties.required || false;
-  const defaultValue = properties.defaultValue || '';
+  const properties = element.data as FormProperty;
+
   const rows = properties.rows || 4;
   const cols = properties.cols || 50;
   const minLength = properties.minLength;
   const maxLength = properties.maxLength;
 
-  const calculateHeight = () => {
-    const baseHeight = 20; // Base height per row
-    const padding = 24; // Top and bottom padding
-    return Math.max(rows * baseHeight + padding, 80); // Minimum height of 80
-  };
-
   return (
     <View>
-      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
+      {properties.label && (
+        <Text style={[properties.labelStyle]}>{properties.label}</Text>
+      )}
 
       <TextInput
         style={[
           {
-            // fontSize: styles.fontSize,
-            // color: styles.color || '#333',
-            // height: calculateHeight(),
             minHeight: 80,
           },
-          element.styles,
-          element.customStyles,
+          properties.styles as any,
+          properties.customStyles as any,
         ]}
         value={value}
         onChangeText={onChange}
         onBlur={onBlur}
-        placeholder={placeholder}
+        placeholder={properties.placeholder}
         placeholderTextColor="#999"
         multiline
         numberOfLines={rows}
@@ -64,6 +53,7 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
         editable={!disabled}
         maxLength={maxLength}
         scrollEnabled={true}
+        {...properties.customProps}
       />
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}

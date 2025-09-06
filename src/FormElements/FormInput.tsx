@@ -67,11 +67,7 @@ export const FormInput: React.FC<FormInputProps> = ({
     //@ts-ignore
     <View
       style={{
-        width: element.styles?.width.toString().includes('%')
-          ? element.styles?.width
-          : element?.styles?.width
-            ? +element?.styles?.width
-            : '100%',
+        width: element.styles?.width,
       }}
     >
       {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}

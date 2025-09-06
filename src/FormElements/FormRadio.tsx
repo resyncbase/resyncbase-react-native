@@ -1,9 +1,9 @@
 import React from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
-import type { ContentElement } from '../types';
+import type { ContentItem, FormProperty } from '../types';
 
 interface FormRadioProps {
-  element: ContentElement;
+  element: ContentItem;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -21,13 +21,7 @@ export const FormRadio: React.FC<FormRadioProps> = ({
   touched,
   disabled,
 }) => {
-  const properties = element.properties || {};
-  const styles = element.styles || {};
-
-  const label = properties.label || element.name;
-  const required = properties.required || false;
-  const options = properties.options || [];
-  const defaultValue = properties.defaultValue || '';
+  const properties = element.data as FormProperty;
 
   const handleSelect = (optionValue: string) => {
     if (!disabled) {
@@ -38,16 +32,18 @@ export const FormRadio: React.FC<FormRadioProps> = ({
 
   return (
     <View>
-      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
+      {properties.label && (
+        <Text style={[properties.labelStyle]}>{properties.label}</Text>
+      )}
 
-      {options.map((option) => (
+      {(properties.options || [])?.map((option) => (
         <TouchableOpacity
           key={option.value}
           onPress={() => handleSelect(option.value)}
           disabled={disabled || option.disabled}
           style={[
-            element.styles,
-            element.customStyles,
+            properties.styles as any,
+            properties.customStyles,
             (disabled || option.disabled) && formStyles.disabled,
             { flexDirection: 'row', alignItems: 'center', gap: 6 },
           ]}
@@ -58,7 +54,7 @@ export const FormRadio: React.FC<FormRadioProps> = ({
               {
                 borderColor: error ? '#ff0000' : '#ddd',
                 borderRadius: 10,
-                borderWidth: styles.borderWidth || 2,
+                borderWidth: 2,
                 width: 20,
                 height: 20,
                 justifyContent: 'center',
@@ -81,7 +77,7 @@ export const FormRadio: React.FC<FormRadioProps> = ({
             )}
           </View>
 
-          <Text style={element.properties.labelStyle}>{option.label}</Text>
+          <Text style={properties.labelStyle}>{option.label}</Text>
         </TouchableOpacity>
       ))}
 

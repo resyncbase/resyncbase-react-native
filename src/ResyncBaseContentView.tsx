@@ -7,13 +7,10 @@ import {
   StyleSheet,
   type StyleProp,
   type ViewStyle,
-  ScrollView,
 } from 'react-native';
 import type {
-  ContentSection,
+  ContentItem,
   ContentView,
-  ContentList,
-  ContentForm,
   NavigationRegistry,
   FunctionRegistry,
 } from './types';
@@ -55,41 +52,41 @@ export const ResyncBaseContentView = ({
 }: ResyncBaseContentViewProps) => {
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState<ContentView | null>(null);
+  const [contentItems, setContentItems] = useState<ContentItem[]>([]);
 
   useEffect(() => {
     if (contentViewName) {
       // Fetch content based on contentViewName
       const content_ = ResyncBase.getContent();
+      console.log('content_', content_);
       setLoading(false);
       if (content_) {
         const theContent = content_.find(
           (item: any) => item.name === contentViewName
         );
         setContent(theContent || null);
+        if (theContent?.contents) {
+          setContentItems(theContent.contents);
+        }
       }
     }
   }, [contentViewName]);
 
-  // Sort sections, lists, and forms by order
-  const sortedSections = useMemo(
-    () => (content?.sections || []).sort((a, b) => a.order - b.order),
-    [content?.sections]
-  );
-  const lists = useMemo(
-    () => (content?.lists || []).map((list) => ({ ...list, isList: true })),
-    [content?.lists]
-  );
-  const forms = useMemo(
-    () => (content?.forms || []).map((form) => ({ ...form, isForm: true })),
-    [content?.forms]
-  );
-  const allSections = useMemo(
+  // Get root level content items (those without parentItemId) and sort by order
+  const rootContentItems = useMemo(
     () =>
-      [...sortedSections, ...lists, ...forms]
-        .filter((i) => i)
-        .sort((a, b) => a?.order - b?.order),
-    [sortedSections, lists, forms]
+      contentItems
+        .filter((item) => item.isVisible && !item.parentItemId)
+        .sort((a, b) => a.order - b.order),
+    [contentItems]
   );
+
+  // Helper function to get children of a content item
+  const getChildren = (parentItemId: string) => {
+    return contentItems
+      .filter((item) => item.isVisible && item.parentItemId === parentItemId)
+      .sort((a, b) => a.order - b.order);
+  };
 
   // Render loading state
   if (loading) {
@@ -120,13 +117,7 @@ export const ResyncBaseContentView = ({
   }
 
   // Render empty state
-  if (
-    !content ||
-    (!content.sections && !content.lists && !content.forms) ||
-    (content.sections?.length === 0 &&
-      content.lists?.length === 0 &&
-      content.forms?.length === 0)
-  ) {
+  if (!content || rootContentItems.length === 0) {
     if (emptyComponent) {
       return emptyComponent;
     }
@@ -138,45 +129,47 @@ export const ResyncBaseContentView = ({
   }
 
   return (
-    // <ScrollView
-    //   contentContainerStyle={[
-    //     { width: '100%', backgroundColor: 'green' },
-    //     style,
-    //   ]}
-    //   nestedScrollEnabled
-    // >
-    allSections.map((s) => {
-      // @ts-ignore
-      if (s?.isList) {
-        return (
-          <Fragment key={`${s.order}`}>
-            {renderList(s as ContentList, functionRegistry, navigationRegistry)}
-          </Fragment>
-        );
-      }
-      // @ts-ignore
-      if (s?.isForm) {
-        return (
-          <Fragment key={`${s.order}`}>
-            <ContentFormRenderer
-              form={s as ContentForm}
-              functionRegistry={functionRegistry}
-              navigationRegistry={navigationRegistry}
-            />
-          </Fragment>
-        );
-      }
-      return (
-        <Fragment key={`${s.order}`}>
-          {renderSection(
-            s as ContentSection,
-            functionRegistry,
-            navigationRegistry
-          )}
-        </Fragment>
-      );
-    })
-    // </ScrollView>
+    <Fragment>
+      {rootContentItems.map((item) => {
+        if (item.type === 'list') {
+          return (
+            <Fragment key={item.itemId}>
+              {renderList(
+                item,
+                getChildren,
+                functionRegistry,
+                navigationRegistry
+              )}
+            </Fragment>
+          );
+        }
+        if (item.type === 'form') {
+          return (
+            <Fragment key={item.itemId}>
+              <ContentFormRenderer
+                form={item}
+                getChildren={getChildren}
+                functionRegistry={functionRegistry}
+                navigationRegistry={navigationRegistry}
+              />
+            </Fragment>
+          );
+        }
+        if (item.type === 'section') {
+          return (
+            <Fragment key={item.itemId}>
+              {renderSection(
+                item,
+                getChildren,
+                functionRegistry,
+                navigationRegistry
+              )}
+            </Fragment>
+          );
+        }
+        return null;
+      })}
+    </Fragment>
   );
 };
 

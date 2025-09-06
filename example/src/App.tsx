@@ -17,7 +17,6 @@ export default function App() {
       appId: 7,
       ttl: 60 * 60 * 1000,
       callback: async (data) => {
-        // console.log('Data received:', data);
         setLoaded(true);
       },
       storage: null, // or Window.localStorage
@@ -40,7 +39,7 @@ export default function App() {
         {/* <View style={{ backgroundColor: 'brown', }}> */}
         {loaded && (
           <ResyncBaseContentView
-            contentViewName="User Form 1"
+            contentViewName="View2"
             functionRegistry={{
               handleSectionClick: handleSectionClicked,
             }}

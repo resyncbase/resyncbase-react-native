@@ -6,11 +6,12 @@ import {
   Modal,
   FlatList,
   StyleSheet,
+  type ViewStyle,
 } from 'react-native';
-import type { ContentElement } from '../types';
+import type { ContentItem, FormProperty } from '../types';
 
 interface FormSelectProps {
-  element: ContentElement;
+  element: ContentItem;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -29,7 +30,7 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   disabled,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const properties = element.properties || {};
+  const properties = element.data as FormProperty;
 
   const placeholder = properties.placeholder || 'Select an option';
   const label = properties.label || element.name;
@@ -52,14 +53,17 @@ export const FormSelect: React.FC<FormSelectProps> = ({
 
   return (
     <View>
-      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
+      {label && <Text style={[properties.labelStyle]}>{label}</Text>}
 
       <TouchableOpacity
-        style={[element.styles, element.customStyles]}
+        style={[
+          properties.styles as ViewStyle,
+          properties.customStyles as ViewStyle,
+        ]}
         onPress={openModal}
         disabled={disabled}
       >
-        <Text style={[element.properties.labelStyle]}>{displayValue}</Text>
+        <Text style={[properties.labelStyle]}>{displayValue}</Text>
       </TouchableOpacity>
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}

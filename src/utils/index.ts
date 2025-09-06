@@ -1,4 +1,4 @@
-import type { ContentElement } from '../types';
+import type { ContentItem } from '../types';
 
 /**
  * Parse {{x.field}} template syntax with actual data
@@ -20,16 +20,19 @@ export const parseTemplateContent = (
 
 /**
  * Get element content with data binding support
- * @param {ContentElement} element - The element to get content for
+ * @param {ContentItem} element - The element to get content for
  * @param {Object} dataItem - The data item for binding
  * @returns {string} The resolved content
  */
 export const getElementContent = (
-  element: ContentElement,
+  element: ContentItem,
   dataItem: Record<string, any>
 ): string => {
+  const elementData = element.data as any;
+  const properties = elementData.properties || {};
+
   return parseTemplateContent(
-    element.properties.textContent || element.properties.buttonText || '',
+    properties.textContent || properties.buttonText || '',
     dataItem
   );
 };

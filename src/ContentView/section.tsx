@@ -1,58 +1,97 @@
-import { type ViewStyle, Pressable, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import type {
-  ContentSection,
+  ContentItem,
   FunctionRegistry,
   NavigationRegistry,
+  SectionProperty,
 } from '../types';
 import { renderElement } from './element';
 import { onClick } from '../utils/onClick';
+import { Fragment } from 'react/jsx-runtime';
+import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 
 export const renderSection = (
-  section: ContentSection,
+  section: ContentItem,
+  getChildren: (parentItemId: string) => ContentItem[],
   functionRegistry?: FunctionRegistry,
-  navigationRegistry?: NavigationRegistry
+  navigationRegistry?: NavigationRegistry,
+  dataItem?: Record<string, any>
 ) => {
-  const containerStyles = section.containerStyles || {};
-
-  // Sort elements by order
-  const sortedElements = (section.elements || [])
-    .filter((element) => element.isVisible)
-    .sort((a, b) => a.order - b.order);
+  const sectionData = section.data as SectionProperty;
 
   const handleClick = () => {
     onClick({
-      clickAction: section?.clickAction || null,
+      clickAction: sectionData?.clickAction || null,
       functionRegistry,
       navigationRegistry,
     });
   };
 
-  // Apply container styles
-  const sectionStyle: ViewStyle = {
-    ...containerStyles,
-    flexDirection: containerStyles.layout === 'column' ? 'column' : 'row',
-    justifyContent: containerStyles.alignment || 'flex-start',
-    alignItems:
-      containerStyles.alignment === 'center' ? 'center' : 'flex-start',
-    gap: containerStyles.gap || 16,
-    padding: containerStyles.padding || 0,
-    backgroundColor: containerStyles.backgroundColor || '#ffffff',
-    borderRadius: containerStyles.borderRadius || 0,
-    flexWrap: containerStyles.flexWrap || 'nowrap',
-    // maxWidth: containerStyles.maxWidth || undefined,
-  };
+  // Get child elements of this section
+  const children = getChildren(section.itemId);
 
+  // Check if section is scrollable
+  const isScrollable = section.isScrollable;
+  const scrollOptions = sectionData.scrollOptions || { scrollType: 'vertical' };
+
+  // Render children
+  const renderChildren = () => (
+    <>
+      {children.map((child) => (
+        <Fragment key={child.itemId}>
+          {renderElement(
+            child,
+            dataItem || {},
+            functionRegistry,
+            navigationRegistry
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+
+  // If scrollable, wrap in ScrollView
+  if (isScrollable) {
+    return (
+      <ScrollView
+        horizontal={scrollOptions.scrollType === 'horizontal'}
+        showsHorizontalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          ...[
+            getLayoutStyles(sectionData.styles),
+            getLayoutStyles(sectionData?.customStyles || {}),
+          ],
+          ...[
+            getViewStyles(sectionData.styles),
+            getViewStyles(sectionData?.customStyles || {}),
+          ],
+        ]}
+        {...section.data.customProps}
+      >
+        {renderChildren()}
+      </ScrollView>
+    );
+  }
+
+  // Non-scrollable section
   return (
     <Pressable
       onPress={handleClick}
-      key={section.id}
-      style={[sectionStyle, section.customStyles]}
+      key={section.itemId}
+      style={[
+        ...[
+          getLayoutStyles(sectionData.styles),
+          getLayoutStyles(sectionData?.customStyles || {}),
+        ],
+        ...[
+          getViewStyles(sectionData.styles),
+          getViewStyles(sectionData?.customStyles || {}),
+        ],
+      ]}
+      {...section.data.customProps}
     >
-      {sortedElements.map((element) => (
-        <View key={element.id}>
-          {renderElement(element, {}, functionRegistry)}
-        </View>
-      ))}
+      {renderChildren()}
     </Pressable>
   );
 };

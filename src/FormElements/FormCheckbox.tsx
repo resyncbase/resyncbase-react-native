@@ -1,9 +1,9 @@
 import React from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
-import type { ContentElement } from '../types';
+import type { ContentItem, FormProperty } from '../types';
 
 interface FormCheckboxProps {
-  element: ContentElement;
+  element: ContentItem;
   value: boolean;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -21,8 +21,8 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
   touched,
   disabled,
 }) => {
-  const properties = element.properties || {};
-  const styles = element.styles || {};
+  const properties = element.data as FormProperty;
+  const styles = properties.styles || {};
 
   const label = properties.label || element.name;
 
@@ -37,8 +37,8 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
     <View>
       <TouchableOpacity
         style={[
-          element.styles,
-          element.customStyles,
+          properties.styles as any,
+          properties.customStyles,
           { flexDirection: 'row', alignItems: 'center', gap: 6 },
         ]}
         onPress={handleToggle}
@@ -68,7 +68,7 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
         </View>
 
         <View>
-          <Text style={[element.properties.labelStyle]}>{label}</Text>
+          <Text style={[properties.labelStyle]}>{label}</Text>
         </View>
       </TouchableOpacity>
 

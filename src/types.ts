@@ -3,34 +3,50 @@ export enum ContentViewStatus {
   PUBLISHED = 'published',
   ARCHIVED = 'archived',
 }
+export type ElementType =
+  | 'text'
+  | 'button'
+  | 'image'
+  | 'input'
+  | 'select'
+  | 'checkbox'
+  | 'radio'
+  | 'textarea';
+export type ContentType = 'section' | 'list' | 'form' | 'element';
 
-export enum ElementType {
-  TEXT = 'text',
-  BUTTON = 'button',
-  ICON = 'icon',
-  IMAGE = 'image',
-  // Form elements
-  INPUT = 'input',
-  SELECT = 'select',
-  CHECKBOX = 'checkbox',
-  RADIO = 'radio',
-  TEXTAREA = 'textarea',
-  FORM_SUBMIT = 'form_submit',
+export enum ListDataSource {
+  STATIC = 'static',
+  API = 'api',
+  DATABASE = 'database',
 }
 
-export enum ElementPosition {
-  TOP_LEFT = 'top-left',
-  TOP_CENTER = 'top-center',
-  TOP_RIGHT = 'top-right',
-  CENTER_LEFT = 'center-left',
-  CENTER = 'center',
-  CENTER_RIGHT = 'center-right',
-  BOTTOM_LEFT = 'bottom-left',
-  BOTTOM_CENTER = 'bottom-center',
-  BOTTOM_RIGHT = 'bottom-right',
+export enum FormStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  MAINTENANCE = 'maintenance',
 }
 
-export interface ContentElementStyles {
+export enum FormSubmissionType {
+  WEBHOOK = 'webhook',
+  FUNCTION = 'function',
+}
+
+export type ClickAction = {
+  actionType?: 'link' | 'navigation' | 'share' | 'props';
+  actionValue?: string;
+  navigation?: {
+    routeName?: string;
+    params?: Record<string, any>;
+    type?: 'push' | 'navigate' | 'goBack';
+  };
+  shareOption?: {
+    message?: string;
+    url?: string;
+    title?: string;
+  };
+};
+
+export type ContentElementStyles = {
   fontSize?: number;
   fontStyle?: string;
   fontFamily?: string;
@@ -48,13 +64,12 @@ export interface ContentElementStyles {
   borderColor?: string;
   width?: number | string;
   height?: number | string;
-  position?: ElementPosition;
+  position?: string;
   boxShadow?: string;
   boxShadowColor?: string;
   boxShadowOffset?: string;
   boxShadowOpacity?: number;
   boxShadowRadius?: number;
-
   flex?: number;
   flexGrow?: number;
   flexShrink?: number;
@@ -63,61 +78,10 @@ export interface ContentElementStyles {
   flexWrap?: string;
   opacity?: number;
   objectFit?: 'cover' | 'contain' | 'stretch' | 'repeat' | 'center';
-
+  resizeMode?: 'cover' | 'contain' | 'fill' | 'scale-down' | 'none';
+  tintColor?: string;
   customStyles?: Record<string, any>;
-}
-
-export interface ContentElementProperties {
-  // Icon properties
-  iconLibrary?: string; // e.g., "MaterialIcons", "FontAwesome"
-  iconName?: string; // e.g., "home", "user"
-  iconSize?: number; // Icon size in pixels
-  iconColor?: string; // Icon color
-  customSvg?: string; // Raw SVG string for custom icons
-
-  // Button properties
-  buttonText?: string;
-  clickAction?: string;
-
-  // Text properties
-  textContent?: string;
-
-  // Image properties
-  imageUrl?: string; // Image URL/link
-  imageAltText?: string; // Alt text for accessibility
-  imageWidth?: number; // Image width in pixels
-  imageHeight?: number; // Image height in pixels
-
-  // Form element properties
-  inputMode?:
-    | 'none'
-    | 'text'
-    | 'email'
-    | 'numeric'
-    | 'decimal'
-    | 'tel'
-    | 'url'
-    | 'search';
-  placeholder?: string;
-  label?: string;
-  required?: boolean;
-  secureTextEntry?: boolean;
-  defaultValue?: string | number | boolean;
-  minLength?: number;
-  maxLength?: number;
-  min?: number;
-  max?: number;
-  step?: number;
-  pattern?: string;
-  options?: Array<{ value: string; label: string; disabled?: boolean }>;
-  rows?: number;
-  cols?: number;
-  validationRules?: Record<string, any>;
-  labelStyle?: Record<string, any>;
-
-  // General properties
-  customProps?: Record<string, any>;
-}
+};
 
 export interface ContainerStyles {
   layout: 'row' | 'column' | 'grid';
@@ -139,154 +103,49 @@ export interface ContainerStyles {
   borderRadius: number;
   backgroundColor: string;
   flexWrap: 'nowrap' | 'wrap' | 'wrap-reverse';
-  maxWidth?: number;
   width?: number | string;
+  flex?: number;
 }
 
-export interface ContentSection {
-  id: number;
-  name: string;
-  containerStyles: ContainerStyles;
+export interface ContentElementProperties {
+  textContent?: string;
+
+  // Image properties
+  imageUrl?: string; // Image URL/link
+  imageAltText?: string; // Alt text for accessibility
+  imageWidth?: number; // Image width in pixels
+  imageHeight?: number; // Image height in pixels
+}
+
+export type ElementProperty = {
+  styles: ContentElementStyles;
   customStyles?: Record<string, any>;
-  elements: ContentElement[];
-  order: number;
-  contentViewId?: number;
-  createdAt: Date;
-  updatedAt: Date;
-  clickAction?: {
-    actionType?: 'link' | 'navigation' | 'share' | 'props';
-    actionValue?: string;
-    navigation?: {
-      routeName?: string;
-      params?: Record<string, any>;
-      type?: 'push' | 'navigate' | 'goBack';
-    };
-    shareOption?: {
-      message?: string;
-      url?: string;
-      title?: string;
-    };
-  } | null;
-}
-
-export interface ContentListItem {
-  id: number;
-  name?: string;
-  description?: string;
-  order: number;
-  data?: Record<string, any>;
-  contentListId: number;
-  elements: ContentElement[];
-  containerStyles: ContainerStyles;
-  clickAction?: {
-    actionType?: 'link' | 'navigation' | 'share' | 'props';
-    actionValue?: string;
-    navigation?: {
-      routeName?: string;
-      params?: Record<string, any>;
-      type?: 'push' | 'navigate' | 'goBack';
-    };
-    shareOption?: {
-      message?: string;
-      url?: string;
-      title?: string;
-    };
-  };
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface ContentElement {
-  id: string;
-  type: ElementType;
-  name: string;
-  content: string;
-  styles: Record<string, any>;
-  customStyles?: Record<string, any>;
-  clickAction?: {
-    actionType?: 'link' | 'navigation' | 'share' | 'props';
-    actionValue?: string;
-    navigation?: {
-      routeName?: string;
-      params?: Record<string, any>;
-      type?: 'push' | 'navigate' | 'goBack';
-    };
-    shareOption?: {
-      message?: string;
-      url?: string;
-      title?: string;
-    };
-  };
   properties: ContentElementProperties;
-  order: number;
-  isVisible: boolean;
-  contentSectionId?: number;
-  contentListItemId?: number;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface ContentView {
-  id: string;
-  name: string;
-  isFullPage: boolean;
-  description?: string;
-  status: ContentViewStatus;
-  metadata?: Record<string, any>;
-  version?: string;
-  appId: number;
-  createdBy: User;
-  createdAt: Date;
-  updatedAt: Date;
-  sections: ContentSection[];
-  lists: ContentList[];
-  forms: ContentForm[];
-  contributors?: User[];
-}
-
-export enum ListDataSource {
-  STATIC = 'static',
-  API = 'api',
-  DATABASE = 'database',
-}
-
-export interface ContentList {
-  containerStyles?: Record<string, any>;
+  clickAction?: ClickAction;
+  customProps?: Record<string, any>;
+};
+export type SectionProperty = {
+  styles: ContainerStyles;
   customStyles?: Record<string, any>;
-  itemStyles?: Record<string, any>;
-  id?: number;
-  name: string;
-  description?: string;
+  clickAction?: ClickAction;
+  customProps?: Record<string, any>;
+  scrollOptions: {
+    scrollType: 'vertical' | 'horizontal';
+  };
+};
+export type ListProperty = {
+  styles: ContainerStyles;
+  customStyles?: Record<string, any>;
   dataSource: ListDataSource;
   data?: Array<Record<string, any>>;
   apiEndpoint?: string;
   maxItems?: number;
   pagination: boolean;
-  items: ContentListItem[];
-  order: number;
-  contentViewId?: number;
-  createdAt: Date;
-  updatedAt: Date;
-  clickAction?: {
-    actionType?: 'link' | 'navigation' | 'share' | 'props';
-    actionValue?: string;
-    navigation?: {
-      routeName?: string;
-      params?: Record<string, any>;
-      type?: 'push' | 'navigate' | 'goBack';
-    };
-    shareOption?: {
-      message?: string;
-      url?: string;
-      title?: string;
-    };
-  };
-}
-
-export interface ContentForm {
-  id: number;
-  name: string;
-  description?: string;
+  customProps?: Record<string, any>;
+};
+export type FormProperty = {
+  styles: ContainerStyles;
+  customStyles?: Record<string, any>;
   submissionType: FormSubmissionType;
   submitUrl?: string;
   submissionSettings?: {
@@ -324,213 +183,72 @@ export interface ContentForm {
       url?: string;
     };
   };
+  // Form element properties
+  inputMode?:
+    | 'none'
+    | 'text'
+    | 'email'
+    | 'numeric'
+    | 'decimal'
+    | 'tel'
+    | 'url'
+    | 'search';
+  placeholder?: string;
+  label?: string;
+  required?: boolean;
+  secureTextEntry?: boolean;
+  defaultValue?: string | number | boolean;
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  pattern?: string;
+  options?: Array<{ value: string; label: string; disabled?: boolean }>;
+  rows?: number;
+  cols?: number;
+  validationRules?: Record<string, any>;
+
+  labelStyle?: Record<string, any>;
   status: FormStatus;
   isActive: boolean;
   requiresCaptcha: boolean;
-  maxSubmissions: number;
-  currentSubmissions: number;
-  containerStyles: ContainerStyles;
-  customStyles?: Record<string, any>;
-  elements: Partial<ContentElement>[];
-  order: number;
-  contentViewId?: number;
-  createdAt: Date;
-  updatedAt: Date;
-}
+  customProps?: Record<string, any>;
+};
 
-export interface CreateContentListDto {
-  id?: number;
-  name: string;
-  description?: string;
-  dataSource?: ListDataSource;
-  data?: Array<Record<string, any>>;
-  apiEndpoint?: string;
-  maxItems?: number;
-  pagination?: boolean;
-  items: CreateContentListItemDto[];
-  order: number;
-}
-
-export interface CreateContentListItemDto {
-  id?: number;
-  name?: string;
-  description?: string;
-  order?: number;
-  data?: Record<string, any>;
-  elements: CreateContentElementDto[];
-  containerStyles: ContainerStyles;
-}
-
-export interface CreateContentViewDto {
-  id?: number;
-  name: string;
-  description?: string;
-  status?: ContentViewStatus;
-  metadata?: Record<string, any>;
-  version?: string;
-  appId: number;
-  contributorIds?: number[];
-  sections: CreateContentSectionDto[];
-  lists?: CreateContentListDto[];
-  forms?: CreateContentFormDto[];
-}
-
-export interface CreateContentSectionDto {
-  id?: number;
-  name: string;
-  containerStyles: ContainerStyles;
-  elements: CreateContentElementDto[];
-  order: number;
-}
-
-export interface CreateContentElementDto {
-  id?: number;
-  name: string;
-  type: ElementType;
-  content?: string;
-  styles?: ContentElementStyles;
-  customStyles?: ContentElementStyles;
-  properties?: ContentElementProperties;
-  order?: number;
-  isVisible?: boolean;
-}
-
-export interface CreateContentFormDto {
-  id?: number;
-  name: string;
-  description?: string;
-  submissionType?: FormSubmissionType;
-  submitUrl?: string;
-  successRedirect?: string;
-  errorRedirect?: string;
-  submissionSettings?: {
-    webhookHeaders?: Record<string, string>;
-    webhookMethod?: 'GET' | 'POST' | 'PUT' | 'PATCH';
-    webhookTimeout?: number;
-    emailTo?: string[];
-    emailSubject?: string;
-    emailTemplate?: string;
-    tableName?: string;
-    databaseConnection?: string;
-    functionId?: string;
-    functionVersion?: number;
-  };
-  status?: FormStatus;
-  isActive?: boolean;
-  requiresCaptcha?: boolean;
-  maxSubmissions?: number;
-  containerStyles?: ContainerStyles;
-  customStyles?: Record<string, any>;
-  elements?: CreateContentElementDto[];
-  order?: number;
-}
-
-export interface User {
+export type ContentView = {
   id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  orgName?: string;
-}
-
-export interface UpdateContentViewDto extends Partial<CreateContentViewDto> {}
-
-// React Native specific types for the SDK
-export interface ReactNativeElementStyles {
-  fontSize?: number;
-  fontWeight?:
-    | 'normal'
-    | 'bold'
-    | '100'
-    | '200'
-    | '300'
-    | '400'
-    | '500'
-    | '600'
-    | '700'
-    | '800'
-    | '900';
-  color?: string;
-  backgroundColor?: string;
-  padding?: number;
-  margin?: number;
-  borderRadius?: number;
-  borderWidth?: number;
-  borderColor?: string;
-  width?: number | string;
-  height?: number | string;
-  position?: ElementPosition;
-  textAlign?: 'auto' | 'left' | 'right' | 'center' | 'justify';
-  customStyles?: Record<string, any>;
-}
-
-export interface ReactNativeContentElement {
-  id: string;
-  type: ElementType;
-  name: string;
-  content: string;
-  styles: ReactNativeElementStyles;
-  properties: ContentElementProperties;
-  order: number;
-  isVisible: boolean;
-}
-
-export interface ReactNativeContentView {
-  id: string;
   name: string;
   description?: string;
   status: ContentViewStatus;
   metadata?: Record<string, any>;
   version?: string;
-  sections: ReactNativeContentSection[];
-  forms: ReactNativeContentForm[];
-}
+  appId: number;
+  createdBy: {
+    id: number;
+    name: string;
+    email: string;
+  };
+  contents: Array<ContentItem>;
+  isFullPage: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
-export interface ReactNativeContentSection {
-  id: string;
+// maintain a completely flat structure, no children
+export type ContentItem = {
+  id?: number | null; // Database-generated ID (for backend relationships)
+  itemId: string; // Frontend uses string IDs (UUIDs)
+  type: ContentType;
+  elementType?: ElementType | null;
   name: string;
-  containerStyles: ContainerStyles;
-  elements: ReactNativeContentElement[];
+  parentItemId: string | null; // Frontend uses string parent IDs
   order: number;
-}
-
-export interface ReactNativeContentForm {
-  id: string;
-  name: string;
-  description?: string;
-  status: FormStatus;
-  submissionType: FormSubmissionType;
-  submitUrl?: string;
-  elements: ReactNativeContentElement[];
-  order: number;
-}
-
-// Helper function to create default container styles
-export const createDefaultContainerStyles = (): ContainerStyles => ({
-  layout: 'column',
-  alignment: 'center',
-  gap: 1,
-  padding: 16,
-  borderRadius: 0,
-  backgroundColor: '#ffffff',
-  flexWrap: 'nowrap',
-  maxWidth: undefined,
-  width: '100%',
-});
-
-// Helper function to create a new section
-export const createNewSection = (
-  name: string,
-  order: number
-): Omit<
-  ContentSection,
-  'id' | 'contentViewId' | 'createdAt' | 'updatedAt'
-> => ({
-  name,
-  containerStyles: createDefaultContainerStyles(),
-  elements: [],
-  order,
-});
+  data: ElementProperty | SectionProperty | ListProperty | FormProperty;
+  contentViewId: number;
+  isVisible: boolean;
+  isScrollable: boolean;
+};
 
 export type FunctionRegistry = {
   [functionName: string]: (...args: any[]) => void;
@@ -540,14 +258,3 @@ export type NavigationRegistry = {
   push: (routeName: string, params?: any) => void;
   goBack: () => void;
 };
-
-export enum FormSubmissionType {
-  WEBHOOK = 'webhook',
-  FUNCTION = 'function',
-}
-
-export enum FormStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  MAINTENANCE = 'maintenance',
-}
