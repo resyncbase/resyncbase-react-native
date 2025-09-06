@@ -27,7 +27,7 @@ export default function App() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <View style={styles.container}>
-        <View style={{}}>
+        {/* <View style={{}}>
           <Text>Result: {result}</Text>
           <Button
             title="Press me"
@@ -35,11 +35,11 @@ export default function App() {
               console.log('Button pressed', ResyncBase.getContent());
             }}
           />
-        </View>
+        </View> */}
         {/* <View style={{ backgroundColor: 'brown', }}> */}
         {loaded && (
           <ResyncBaseContentView
-            contentViewName="View2"
+            contentViewName="View1"
             functionRegistry={{
               handleSectionClick: handleSectionClicked,
             }}

@@ -5,6 +5,13 @@ import { FormSelect } from './FormSelect';
 import { FormCheckbox } from './FormCheckbox';
 import { FormRadio } from './FormRadio';
 import { FormTextarea } from './FormTextarea';
+import { Text, TouchableOpacity } from 'react-native';
+import {
+  getLayoutStyles,
+  getTextStyles,
+  getViewStyles,
+} from '../utils/styleKeys';
+
 interface FormRendererProps {
   element: ContentItem;
   value: any;
@@ -94,6 +101,39 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           touched={touched}
           disabled={disabled}
         />
+      );
+    case 'button':
+      return (
+        <TouchableOpacity
+          key={element.itemId}
+          style={[
+            ...[
+              getLayoutStyles(element?.data?.styles),
+              getLayoutStyles(element.data?.customStyles || {}),
+            ],
+            ...[
+              getViewStyles(element?.data?.styles),
+              getViewStyles(element.data?.customStyles || {}),
+            ],
+          ]}
+          onPress={onSubmit}
+          disabled={disabled}
+          {...element?.data?.customProps}
+        >
+          <Text
+            style={[
+              ...[
+                getTextStyles(element?.data?.styles),
+                getTextStyles(element.data?.customStyles || {}),
+                { width: '100%' },
+              ],
+            ]}
+            {...element?.data?.customProps}
+          >
+            {/* @ts-ignore */}
+            {element?.data?.properties?.textContent}
+          </Text>
+        </TouchableOpacity>
       );
     default:
       console.warn(`Unsupported form element type: ${type}`);

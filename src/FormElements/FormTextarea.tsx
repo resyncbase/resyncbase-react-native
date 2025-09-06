@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import { TextInput, Text, View, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
 
@@ -29,7 +29,7 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
   const maxLength = properties.maxLength;
 
   return (
-    <View>
+    <View style={{ width: '100%' }}>
       {properties.label && (
         <Text style={[properties.labelStyle]}>{properties.label}</Text>
       )}

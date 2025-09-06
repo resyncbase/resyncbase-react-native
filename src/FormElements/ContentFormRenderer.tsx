@@ -224,6 +224,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
               ...[
                 getViewStyles(formData.styles),
                 getViewStyles(formData?.customStyles || {}),
+                // { width: '100%', backgroundColor: 'red' },
               ],
             ]}
           >

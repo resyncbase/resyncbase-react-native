@@ -134,29 +134,52 @@ export const layoutStyleKeys = [
 ];
 
 export const getViewStyles = (styles: Record<string, any>) => {
-  return {
-    ...styles,
-    ...viewStyleKeys.map((key) => styles[key]),
-  };
+  if (!Object.keys(styles).length) return {};
+  const viewStyles = viewStyleKeys.reduce((acc: Record<string, any>, key) => {
+    if (styles[key]) {
+      acc[key] = styles[key];
+    }
+    acc.flexDirection = styles.layout || 'column';
+    acc.alignItems = styles.alignment || 'flex-start';
+    return acc;
+  }, {});
+  return viewStyles;
 };
 
 export const getLayoutStyles = (styles: Record<string, any>) => {
-  return {
-    ...styles,
-    ...layoutStyleKeys.map((key) => styles[key]),
-  };
+  if (!Object.keys(styles).length) return {};
+  const layoutStyles = layoutStyleKeys.reduce(
+    (acc: Record<string, any>, key) => {
+      if (styles[key]) {
+        acc[key] = styles[key];
+      }
+      acc.flexDirection = styles.layout || 'column';
+      acc.alignItems = styles.alignment || 'flex-start';
+      return acc;
+    },
+    {}
+  );
+  return layoutStyles;
 };
 
 export const getTextStyles = (styles: Record<string, any>) => {
-  return {
-    ...styles,
-    ...textStyleKeys.map((key) => styles[key]),
-  };
+  if (!Object.keys(styles).length) return {};
+  const textStyles = textStyleKeys.reduce((acc: Record<string, any>, key) => {
+    if (styles[key]) {
+      acc[key] = styles[key];
+    }
+    return acc;
+  }, {});
+  return textStyles;
 };
 
 export const getImageStyles = (styles: Record<string, any>) => {
-  return {
-    ...styles,
-    ...imageStyleKeys.map((key) => styles[key]),
-  };
+  if (!Object.keys(styles).length) return {};
+  const imageStyles = imageStyleKeys.reduce((acc: Record<string, any>, key) => {
+    if (styles[key]) {
+      acc[key] = styles[key];
+    }
+    return acc;
+  }, {});
+  return imageStyles;
 };

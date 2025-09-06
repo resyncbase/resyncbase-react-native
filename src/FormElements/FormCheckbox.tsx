@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
 
@@ -34,7 +34,7 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
   };
 
   return (
-    <View>
+    <View style={{ width: '100%' }}>
       <TouchableOpacity
         style={[
           properties.styles as any,

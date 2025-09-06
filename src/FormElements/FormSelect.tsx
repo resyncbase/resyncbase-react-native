@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import {
   Text,
   View,
@@ -52,18 +52,22 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   };
 
   return (
-    <View>
-      {label && <Text style={[properties.labelStyle]}>{label}</Text>}
+    <View style={{ width: '100%' }}>
+      {/* {label && <Text style={[properties.labelStyle]}>{label}</Text>} */}
 
       <TouchableOpacity
         style={[
+          formStyles.select,
           properties.styles as ViewStyle,
           properties.customStyles as ViewStyle,
+          { width: '100%' },
         ]}
         onPress={openModal}
         disabled={disabled}
       >
         <Text style={[properties.labelStyle]}>{displayValue}</Text>
+        {/* add a down arrow */}
+        <Text style={formStyles.arrow}>▼</Text>
       </TouchableOpacity>
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
@@ -133,13 +137,14 @@ const formStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // width: '100%',
   },
   selectText: {
     flex: 1,
     fontSize: 16,
   },
   arrow: {
-    fontSize: 12,
+    fontSize: 10,
     color: '#666',
   },
   disabled: {

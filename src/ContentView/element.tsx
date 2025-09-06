@@ -75,7 +75,7 @@ export const renderElement = (
               ...[
                 getTextStyles(elementData.styles),
                 getTextStyles(elementData?.customStyles || {}),
-                { textAlign: 'center' },
+                { width: '100%' },
               ],
             ]}
             {...elementData.customProps}

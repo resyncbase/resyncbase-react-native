@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
 
@@ -31,55 +31,56 @@ export const FormRadio: React.FC<FormRadioProps> = ({
   };
 
   return (
-    <View>
+    <View style={{ width: '100%' }}>
       {properties.label && (
         <Text style={[properties.labelStyle]}>{properties.label}</Text>
       )}
-
-      {(properties.options || [])?.map((option) => (
-        <TouchableOpacity
-          key={option.value}
-          onPress={() => handleSelect(option.value)}
-          disabled={disabled || option.disabled}
-          style={[
-            properties.styles as any,
-            properties.customStyles,
-            (disabled || option.disabled) && formStyles.disabled,
-            { flexDirection: 'row', alignItems: 'center', gap: 6 },
-          ]}
-        >
-          <View
+      <View style={{ gap: 3 }}>
+        {(properties.options || [])?.map((option) => (
+          <TouchableOpacity
+            key={option.value}
+            onPress={() => handleSelect(option.value)}
+            disabled={disabled || option.disabled}
             style={[
-              // eslint-disable-next-line react-native/no-inline-styles
-              {
-                borderColor: error ? '#ff0000' : '#ddd',
-                borderRadius: 10,
-                borderWidth: 2,
-                width: 20,
-                height: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-                // backgroundColor: 'gold',
-              },
+              properties.styles as any,
+              properties.customStyles,
+              (disabled || option.disabled) && formStyles.disabled,
+              { flexDirection: 'row', alignItems: 'center', gap: 6 },
             ]}
           >
-            {value === option.value && (
-              <View
-                style={[
-                  {
-                    backgroundColor: '#007AFF',
-                    width: 12,
-                    height: 12,
-                    borderRadius: 6,
-                  },
-                ]}
-              />
-            )}
-          </View>
+            <View
+              style={[
+                // eslint-disable-next-line react-native/no-inline-styles
+                {
+                  borderColor: error ? '#ff0000' : '#ddd',
+                  borderRadius: 10,
+                  borderWidth: 2,
+                  width: 20,
+                  height: 20,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  // backgroundColor: 'gold',
+                },
+              ]}
+            >
+              {value === option.value && (
+                <View
+                  style={[
+                    {
+                      backgroundColor: '#007AFF',
+                      width: 12,
+                      height: 12,
+                      borderRadius: 6,
+                    },
+                  ]}
+                />
+              )}
+            </View>
 
-          <Text style={properties.labelStyle}>{option.label}</Text>
-        </TouchableOpacity>
-      ))}
+            <Text style={properties.labelStyle}>{option.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
     </View>

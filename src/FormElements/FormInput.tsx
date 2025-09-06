@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import { TextInput, Text, View, StyleSheet } from 'react-native';
-import type { ContentElement } from '../types';
+import type { ContentElement, FormProperty } from '../types';
 
 interface FormInputProps {
   element: ContentElement;
@@ -21,20 +21,11 @@ export const FormInput: React.FC<FormInputProps> = ({
   touched,
   disabled,
 }) => {
-  const properties = element.properties || {};
-  const styles = element.styles || {};
 
-  const inputMode = properties.inputMode;
-  const placeholder = properties.placeholder || '';
-  const label = properties.label || '';
-  const required = properties.required || false;
-  const secureTextEntry = properties.secureTextEntry;
-  const defaultValue = properties.defaultValue || '';
-  const minLength = properties.minLength;
-  const maxLength = properties.maxLength;
+  const data = element.data as FormProperty;
 
   const getKeyboardType = () => {
-    switch (inputMode) {
+    switch (data.inputMode) {
       case 'text':
         return 'default';
       case 'email':
@@ -55,7 +46,7 @@ export const FormInput: React.FC<FormInputProps> = ({
   };
 
   const getAutoCapitalize = () => {
-    switch (inputMode) {
+    switch (data.inputMode) {
       case 'email':
         return 'none';
       default:
@@ -64,29 +55,24 @@ export const FormInput: React.FC<FormInputProps> = ({
   };
 
   return (
-    //@ts-ignore
-    <View
-      style={{
-        width: element.styles?.width,
-      }}
-    >
-      {label && <Text style={[element.properties.labelStyle]}>{label}</Text>}
+    <View style={{ width: '100%' }}>
+      {data.label && <Text style={[data.labelStyle]}>{data.label}</Text>}
 
       <TextInput
-        style={[element.styles, element.customStyles]}
+        style={[data.styles, data.customStyles]}
         value={value}
         onChangeText={onChange}
         onBlur={onBlur}
-        placeholder={placeholder}
+        placeholder={data.placeholder}
         placeholderTextColor="#999"
-        secureTextEntry={secureTextEntry}
+        secureTextEntry={data.secureTextEntry}
         keyboardType={getKeyboardType()}
         autoCapitalize={getAutoCapitalize()}
-        autoCorrect={inputMode !== 'email'}
+        autoCorrect={data.inputMode !== 'email'}
         editable={!disabled}
-        maxLength={maxLength}
+        maxLength={data.maxLength}
         multiline={false}
-        {...element.properties.customProps}
+        {...element?.properties?.customProps}
       />
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
