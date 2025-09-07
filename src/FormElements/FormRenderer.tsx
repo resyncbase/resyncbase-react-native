@@ -5,7 +5,7 @@ import { FormSelect } from './FormSelect';
 import { FormCheckbox } from './FormCheckbox';
 import { FormRadio } from './FormRadio';
 import { FormTextarea } from './FormTextarea';
-import { Text, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import {
   getLayoutStyles,
   getTextStyles,
@@ -120,19 +120,23 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           disabled={disabled}
           {...element?.data?.customProps}
         >
-          <Text
-            style={[
-              ...[
-                getTextStyles(element?.data?.styles),
-                getTextStyles(element.data?.customStyles || {}),
-                { width: '100%' },
-              ],
-            ]}
-            {...element?.data?.customProps}
-          >
-            {/* @ts-ignore */}
-            {element?.data?.properties?.textContent}
-          </Text>
+          {loading ? (
+            <ActivityIndicator size="small" />
+          ) : (
+            <Text
+              style={[
+                ...[
+                  getTextStyles(element?.data?.styles),
+                  getTextStyles(element.data?.customStyles || {}),
+                  { width: '100%' },
+                ],
+              ]}
+              {...element?.data?.customProps}
+            >
+              {/* @ts-ignore */}
+              {element?.data?.properties?.textContent}
+            </Text>
+          )}
         </TouchableOpacity>
       );
     default:

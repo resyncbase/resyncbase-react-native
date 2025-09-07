@@ -14,6 +14,7 @@ import { Pressable, ScrollView } from 'react-native';
 import { Fragment } from 'react/jsx-runtime';
 import { onClick } from '../utils/onClick';
 import type { SectionProperty } from '../types';
+import { renderElement } from '../ContentView/element';
 
 // Specialized section renderer for forms that can handle form elements with form state
 const renderFormSection = (
@@ -67,7 +68,14 @@ const renderFormSection = (
               functionRegistry,
               navigationRegistry
             )
-          ) : (
+          ) : [
+              'input',
+              'select',
+              'checkbox',
+              'radio',
+              'textarea',
+              'button',
+            ].includes(child.elementType as string) ? (
             // Render form element with form state
             <FormRenderer
               element={child as any}
@@ -80,6 +88,8 @@ const renderFormSection = (
               disabled={formState.isSubmitting}
               loading={formState.isSubmitting}
             />
+          ) : (
+            renderElement(child, {}, functionRegistry, navigationRegistry)
           )}
         </Fragment>
       ))}
@@ -226,6 +236,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   const allFormElements = getAllFormElements(formElements);
 
   const onSubmit = async (values: Record<string, any>) => {
+    console.log('values ======xxxxx', values);
     if (formData.submissionType === 'function') {
       const funcName = formData.submissionSettings?.functionName;
       if (funcName && functionRegistry?.[funcName]) {
@@ -241,6 +252,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
             method: 'POST',
             body: JSON.stringify(values),
           });
+          console.log('response ======xxxxx', response);
           if (response.ok) {
             if (formData.submittedSuccessAction) {
               if (
@@ -296,9 +308,52 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
             }
           } else {
             console.warn('Error submitting form:', response);
+            if (formData.submittedErrorAction) {
+              if (formData.submittedErrorAction?.type === 'in_app_navigate') {
+                switch (formData.submittedErrorAction?.inAppNavigate?.type) {
+                  case 'navigate':
+                    navigationRegistry?.navigate(
+                      formData.submittedErrorAction?.inAppNavigate?.routeName!,
+                      formData.submittedErrorAction?.inAppNavigate?.params
+                    );
+                    break;
+                  case 'push':
+                    navigationRegistry?.push(
+                      formData.submittedErrorAction?.inAppNavigate?.routeName!,
+                      formData.submittedErrorAction?.inAppNavigate?.params
+                    );
+                    break;
+                  case 'goBack':
+                    navigationRegistry?.goBack();
+                    break;
+                  default:
+                    console.warn(
+                      'Unknown navigation type:',
+                      formData.submittedErrorAction?.inAppNavigate?.type
+                    );
+                }
+              } else if (
+                formData.submittedErrorAction?.type === 'out_app_navigate'
+              ) {
+                Linking.canOpenURL(
+                  formData.submittedErrorAction?.outAppNavigate?.url!
+                ).then((supported) => {
+                  if (supported) {
+                    Linking.openURL(
+                      formData.submittedErrorAction?.outAppNavigate?.url!
+                    );
+                  }
+                });
+              } else if (formData.submittedErrorAction?.type === 'alert') {
+                Alert.alert(
+                  formData.submittedErrorAction?.alertTitle!,
+                  formData.submittedErrorAction?.alertMessage!
+                );
+              }
+            }
           }
         } catch (error) {
-          console.warn('Error submitting form:', error);
+          console.log('Error submitting form:', error);
           if (formData.submittedErrorAction) {
             if (formData.submittedErrorAction?.type === 'in_app_navigate') {
               switch (formData.submittedErrorAction?.inAppNavigate?.type) {
@@ -514,7 +569,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         touched,
         isSubmitting,
       }) => {
-        console.log('errors', values, errors, touched);
+        console.log('isSubmitting ..........', isSubmitting);
         return form.isScrollable ? (
           <ScrollView
             // showsHorizontalScrollIndicator={false}
