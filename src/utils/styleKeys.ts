@@ -139,7 +139,6 @@ export const getViewStyles = (styles: Record<string, any>) => {
     if (styles[key]) {
       acc[key] = styles[key];
     }
-    acc.display = 'flex';
     return acc;
   }, {});
   return viewStyles;
@@ -152,7 +151,6 @@ export const getLayoutStyles = (styles: Record<string, any>) => {
       if (styles[key]) {
         acc[key] = styles[key];
       }
-      acc.display = 'flex';
       return acc;
     },
     {}
@@ -180,4 +178,26 @@ export const getImageStyles = (styles: Record<string, any>) => {
     return acc;
   }, {});
   return imageStyles;
+};
+
+export const getImageWidthAndHeight = (
+  styles: Record<string, any>,
+  customStyles: Record<string, any>
+) => {
+  let height,
+    width = 0;
+  // if height but not width, set width to height;
+  if (styles.height && !styles.width) {
+    width = styles.height;
+  }
+  if (customStyles.height && !customStyles.width) {
+    width = customStyles.height;
+  }
+  if (styles.width && !styles.height) {
+    height = styles.width;
+  }
+  if (customStyles.width && !customStyles.height) {
+    height = customStyles.width;
+  }
+  return { width, height };
 };

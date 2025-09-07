@@ -19,11 +19,12 @@ export const renderSection = (
 ) => {
   const sectionData = section.data as SectionProperty;
 
-  const handleClick = () => {
+  const handleClick = (itemData?: Record<string, any>) => {
     onClick({
       clickAction: sectionData?.clickAction || null,
       functionRegistry,
       navigationRegistry,
+      dataItem: itemData || dataItem,
     });
   };
 
@@ -77,14 +78,13 @@ export const renderSection = (
   // Non-scrollable section
   return (
     <Pressable
-      onPress={handleClick}
+      onPress={() => handleClick()}
       key={section.itemId}
       style={[
         getLayoutStyles(sectionData.styles),
         getLayoutStyles(sectionData?.customStyles || {}),
         getViewStyles(sectionData.styles),
         getViewStyles(sectionData?.customStyles || {}),
-        // {width: '100%'},
       ]}
       {...section.data.customProps}
     >

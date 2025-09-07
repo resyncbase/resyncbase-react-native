@@ -4,10 +4,11 @@ import type {
   FunctionRegistry,
   NavigationRegistry,
 } from '../types';
-import { getElementContent } from '../utils';
+import { getElementContent, getElementImageUrl } from '../utils';
 import { onClick } from '../utils/onClick';
 import { FormRenderer } from '../FormElements';
 import {
+  getImageWidthAndHeight,
   getLayoutStyles,
   getTextStyles,
   getViewStyles,
@@ -22,7 +23,6 @@ export const renderElement = (
   if (!element.isVisible) return null;
 
   const elementData = element.data as any;
-  const properties = elementData.properties || {};
   const elementContent = getElementContent(element, dataItem || {});
 
   const handleClick = () => {
@@ -30,6 +30,7 @@ export const renderElement = (
       clickAction: elementData?.clickAction || null,
       functionRegistry,
       navigationRegistry,
+      dataItem: dataItem,
     });
   };
 
@@ -72,11 +73,10 @@ export const renderElement = (
         >
           <Text
             style={[
-              ...[
-                getTextStyles(elementData.styles),
-                getTextStyles(elementData?.customStyles || {}),
-                { width: '100%' },
-              ],
+              // eslint-disable-next-line react-native/no-inline-styles
+              { width: '100%', textAlign: 'center' },
+              getTextStyles(elementData.styles),
+              getTextStyles(elementData?.customStyles || {}),
             ]}
             {...elementData.customProps}
           >
@@ -86,19 +86,21 @@ export const renderElement = (
       );
 
     case 'image':
+      const imageUrl = getElementImageUrl(element, dataItem || {});
+
       return (
         <TouchableOpacity key={element.itemId} onPress={handleClick}>
           <Image
-            source={{ uri: properties.imageUrl }}
+            source={{ uri: imageUrl }}
             style={[
-              ...[
-                getLayoutStyles(elementData.styles),
-                getLayoutStyles(elementData?.customStyles || {}),
-              ],
-              ...[
-                getViewStyles(elementData.styles),
-                getViewStyles(elementData?.customStyles || {}),
-              ],
+              getImageWidthAndHeight(
+                elementData.styles,
+                elementData?.customStyles || {}
+              ),
+              getLayoutStyles(elementData.styles),
+              getLayoutStyles(elementData?.customStyles || {}),
+              getViewStyles(elementData.styles),
+              getViewStyles(elementData?.customStyles || {}),
             ]}
             {...elementData.customProps}
           />
