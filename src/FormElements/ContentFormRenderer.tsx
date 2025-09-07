@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Linking, Alert, ScrollView } from 'react-native';
+import { View, Linking, Alert } from 'react-native';
 import * as Yup from 'yup';
 import type {
   ContentItem,
@@ -10,6 +10,127 @@ import type {
 import { FormRenderer } from './FormRenderer';
 import { Formik } from 'formik';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
+import { Pressable, ScrollView } from 'react-native';
+import { Fragment } from 'react/jsx-runtime';
+import { onClick } from '../utils/onClick';
+import type { SectionProperty } from '../types';
+
+// Specialized section renderer for forms that can handle form elements with form state
+const renderFormSection = (
+  section: ContentItem,
+  getChildren: (parentItemId: string) => ContentItem[],
+  formValues: Record<string, any>,
+  formHandlers: {
+    handleChange: (field: string) => (value: any) => void;
+    handleBlur: (field: string) => () => void;
+    handleSubmit: () => void;
+    setFieldTouched: (field: string) => void;
+  },
+  formState: {
+    errors: Record<string, any>;
+    touched: Record<string, any>;
+    isSubmitting: boolean;
+  },
+  functionRegistry?: FunctionRegistry,
+  navigationRegistry?: NavigationRegistry
+) => {
+  const sectionData = section.data as SectionProperty;
+
+  const handleClick = () => {
+    onClick({
+      clickAction: sectionData?.clickAction || null,
+      functionRegistry,
+      navigationRegistry,
+    });
+  };
+
+  // Get child elements of this section
+  const children = getChildren(section.itemId);
+
+  // Check if section is scrollable
+  const isScrollable = section.isScrollable;
+  const scrollOptions = sectionData.scrollOptions || { scrollType: 'vertical' };
+
+  // Render children with form state
+  const renderChildren = () => (
+    <>
+      {children.map((child) => (
+        <Fragment key={child.itemId}>
+          {child.type === 'section' ? (
+            // Recursively render nested sections
+            renderFormSection(
+              child,
+              getChildren,
+              formValues,
+              formHandlers,
+              formState,
+              functionRegistry,
+              navigationRegistry
+            )
+          ) : (
+            // Render form element with form state
+            <FormRenderer
+              element={child as any}
+              value={formValues[child.name]}
+              onChange={formHandlers.handleChange(child.name)}
+              onBlur={() => formHandlers.setFieldTouched(child.name)}
+              onSubmit={formHandlers.handleSubmit}
+              error={formState.errors[child.name] as string}
+              touched={formState.touched[child.name] as boolean | undefined}
+              disabled={formState.isSubmitting}
+              loading={formState.isSubmitting}
+            />
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+
+  // If scrollable, wrap in ScrollView
+  if (isScrollable) {
+    return (
+      <ScrollView
+        horizontal={scrollOptions.scrollType === 'horizontal'}
+        showsHorizontalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          ...[
+            getLayoutStyles(sectionData.styles),
+            getLayoutStyles(sectionData?.customStyles || {}),
+          ],
+          ...[
+            getViewStyles(sectionData.styles),
+            getViewStyles(sectionData?.customStyles || {}),
+          ],
+        ]}
+        {...section.data.customProps}
+      >
+        {renderChildren()}
+      </ScrollView>
+    );
+  }
+
+  // Non-scrollable section
+  return (
+    <Pressable
+      onPress={handleClick}
+      key={section.itemId}
+      style={[
+        ...[
+          getLayoutStyles(sectionData.styles),
+          getLayoutStyles(sectionData?.customStyles || {}),
+        ],
+        ...[
+          getViewStyles(sectionData.styles),
+          getViewStyles(sectionData?.customStyles || {}),
+        ],
+      ]}
+      {...section.data.customProps}
+    >
+      {renderChildren()}
+    </Pressable>
+  );
+};
 
 interface ContentFormRendererProps {
   form: ContentItem;
@@ -26,8 +147,83 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
 }) => {
   const formData = form.data as FormProperty;
 
+  // Helper function to render form content items (sections or form elements)
+  const renderFormContentItem = (
+    element: ContentItem,
+    formValues: Record<string, any>,
+    formHandlers: {
+      handleChange: (field: string) => (value: any) => void;
+      handleBlur: (field: string) => () => void;
+      handleSubmit: () => void;
+      setFieldTouched: (field: string) => void;
+    },
+    formState: {
+      errors: Record<string, any>;
+      touched: Record<string, any>;
+      isSubmitting: boolean;
+    }
+  ) => {
+    if (element.type === 'section') {
+      // console.log(
+      //   'rendering section',
+      //   JSON.stringify(element.data.styles, null, 2)
+      // );
+      // Render section with form state using specialized form section renderer
+      return renderFormSection(
+        element,
+        getChildren,
+        formValues,
+        formHandlers,
+        formState,
+        functionRegistry,
+        navigationRegistry
+      );
+    } else {
+      // Render form element
+      return (
+        <FormRenderer
+          key={element.itemId}
+          element={element as any}
+          value={formValues[element.name]}
+          onChange={formHandlers.handleChange(element.name)}
+          onBlur={() => formHandlers.setFieldTouched(element.name)}
+          onSubmit={formHandlers.handleSubmit}
+          error={formState.errors[element.name] as string}
+          touched={formState.touched[element.name] as boolean | undefined}
+          disabled={formState.isSubmitting}
+          loading={formState.isSubmitting}
+        />
+      );
+    }
+  };
+
   // Get child elements of this form
   const formElements = getChildren(form.itemId);
+
+  // Helper function to recursively collect all form elements (including those in sections)
+  const getAllFormElements = (items: ContentItem[]): ContentItem[] => {
+    const allElements: ContentItem[] = [];
+
+    items.forEach((item) => {
+      if (item.type === 'section') {
+        // Get children of section and recursively process them
+        const sectionChildren = getChildren(item.itemId);
+        allElements.push(...getAllFormElements(sectionChildren));
+      } else if (
+        ['input', 'select', 'checkbox', 'radio', 'textarea'].includes(
+          item.elementType as string
+        )
+      ) {
+        // This is a form element
+        allElements.push(item);
+      }
+    });
+
+    return allElements;
+  };
+
+  // Get all form elements including those nested in sections
+  const allFormElements = getAllFormElements(formElements);
 
   const onSubmit = async (values: Record<string, any>) => {
     if (formData.submissionType === 'function') {
@@ -156,7 +352,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   // Sort form elements by order
   const sortedElements = formElements.sort((a, b) => a.order - b.order);
 
-  const elementWithValidationRules = formElements.filter((element) => {
+  const elementWithValidationRules = allFormElements.filter((element) => {
     const elementData = element.data as FormProperty;
     return (
       elementData?.required ||
@@ -171,7 +367,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   });
 
   const initialValues = useMemo(() => {
-    return formElements
+    return allFormElements
       .filter((element) =>
         ['input', 'select', 'checkbox', 'radio', 'textarea'].includes(
           element.elementType as string
@@ -196,7 +392,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         },
         {} as Record<string, any>
       );
-  }, [formElements]);
+  }, [allFormElements]);
 
   const validationSchema = useMemo(() => {
     return elementWithValidationRules.reduce(
@@ -318,7 +514,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         touched,
         isSubmitting,
       }) => {
-        console.log('errors', errors, touched);
+        console.log('errors', values, errors, touched);
         return form.isScrollable ? (
           <ScrollView
             // showsHorizontalScrollIndicator={false}
@@ -335,20 +531,24 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
               ],
             ]}
           >
-            {sortedElements.map((element) => (
-              <FormRenderer
-                key={element.itemId}
-                element={element as any} // Cast to ContentElement for now
-                value={values[element.name]}
-                onChange={handleChange(element.name)}
-                onBlur={() => setFieldTouched(element.name)}
-                onSubmit={handleSubmit}
-                error={errors[element.name] as string}
-                touched={touched[element.name] as boolean | undefined}
-                disabled={isSubmitting}
-                loading={isSubmitting}
-              />
-            ))}
+            {sortedElements.map((element) =>
+              renderFormContentItem(
+                element,
+                values,
+                {
+                  handleChange: (field: string) => (value: any) =>
+                    handleChange(field)(value),
+                  handleBlur: (field: string) => () => handleBlur(field),
+                  handleSubmit,
+                  setFieldTouched,
+                },
+                {
+                  errors,
+                  touched,
+                  isSubmitting,
+                }
+              )
+            )}
           </ScrollView>
         ) : (
           <View
@@ -364,20 +564,24 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
               ],
             ]}
           >
-            {sortedElements.map((element) => (
-              <FormRenderer
-                key={element.itemId}
-                element={element as any} // Cast to ContentElement for now
-                value={values[element.name]}
-                onChange={handleChange(element.name)}
-                onBlur={() => setFieldTouched(element.name)}
-                onSubmit={handleSubmit}
-                error={errors[element.name] as string}
-                touched={touched[element.name] as boolean | undefined}
-                disabled={isSubmitting}
-                loading={isSubmitting}
-              />
-            ))}
+            {sortedElements.map((element) =>
+              renderFormContentItem(
+                element,
+                values,
+                {
+                  handleChange: (field: string) => (value: any) =>
+                    handleChange(field)(value),
+                  handleBlur: (field: string) => () => handleBlur(field),
+                  handleSubmit,
+                  setFieldTouched,
+                },
+                {
+                  errors,
+                  touched,
+                  isSubmitting,
+                }
+              )
+            )}
           </View>
         );
       }}

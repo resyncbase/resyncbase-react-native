@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import { TextInput, Text, View, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
-
+import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 interface FormTextareaProps {
   element: ContentItem;
   value: string;
@@ -39,8 +39,11 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
           {
             minHeight: 80,
           },
-          properties.styles as any,
-          properties.customStyles as any,
+          getViewStyles(properties.styles),
+          getViewStyles(properties?.customStyles || {}),
+          getLayoutStyles(properties.styles),
+          getLayoutStyles(properties?.customStyles || {}),
+          // {width: '50%'}
         ]}
         value={value}
         onChangeText={onChange}
@@ -50,7 +53,7 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
         multiline
         numberOfLines={rows}
         textAlignVertical="top"
-        editable={!disabled}
+        // editable={!disabled}
         maxLength={maxLength}
         scrollEnabled={true}
         {...properties.customProps}

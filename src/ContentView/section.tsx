@@ -80,14 +80,11 @@ export const renderSection = (
       onPress={handleClick}
       key={section.itemId}
       style={[
-        ...[
-          getLayoutStyles(sectionData.styles),
-          getLayoutStyles(sectionData?.customStyles || {}),
-        ],
-        ...[
-          getViewStyles(sectionData.styles),
-          getViewStyles(sectionData?.customStyles || {}),
-        ],
+        getLayoutStyles(sectionData.styles),
+        getLayoutStyles(sectionData?.customStyles || {}),
+        getViewStyles(sectionData.styles),
+        getViewStyles(sectionData?.customStyles || {}),
+        // {width: '100%'},
       ]}
       {...section.data.customProps}
     >

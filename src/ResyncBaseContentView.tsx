@@ -58,7 +58,7 @@ export const ResyncBaseContentView = ({
     if (contentViewName) {
       // Fetch content based on contentViewName
       const content_ = ResyncBase.getContent();
-      console.log('content_', content_);
+      // console.log('content_', content_);
       setLoading(false);
       if (content_) {
         const theContent = content_.find(

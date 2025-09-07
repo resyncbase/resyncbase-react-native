@@ -84,8 +84,8 @@ export type ContentElementStyles = {
 };
 
 export interface ContainerStyles {
-  layout: 'row' | 'column' | 'grid';
-  alignment:
+  flexDirection: 'row' | 'column' | 'grid';
+  alignItems:
     | 'flex-start'
     | 'center'
     | 'flex-end'

@@ -139,8 +139,7 @@ export const getViewStyles = (styles: Record<string, any>) => {
     if (styles[key]) {
       acc[key] = styles[key];
     }
-    acc.flexDirection = styles.layout || 'column';
-    acc.alignItems = styles.alignment || 'flex-start';
+    acc.display = 'flex';
     return acc;
   }, {});
   return viewStyles;
@@ -153,8 +152,7 @@ export const getLayoutStyles = (styles: Record<string, any>) => {
       if (styles[key]) {
         acc[key] = styles[key];
       }
-      acc.flexDirection = styles.layout || 'column';
-      acc.alignItems = styles.alignment || 'flex-start';
+      acc.display = 'flex';
       return acc;
     },
     {}
