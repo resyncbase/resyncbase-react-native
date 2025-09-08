@@ -132,6 +132,7 @@ export type SectionProperty = {
   scrollOptions: {
     scrollType: 'vertical' | 'horizontal';
   };
+  backgroundImage?: string;
 };
 export type ListProperty = {
   styles: ContainerStyles;

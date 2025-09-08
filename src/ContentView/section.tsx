@@ -1,4 +1,5 @@
-import { Pressable, ScrollView } from 'react-native';
+/* eslint-disable react-native/no-inline-styles */
+import { ImageBackground, Pressable, ScrollView } from 'react-native';
 import type {
   ContentItem,
   FunctionRegistry,
@@ -51,6 +52,29 @@ export const renderSection = (
     </>
   );
 
+  if (sectionData.backgroundImage) {
+    return (
+      <ImageBackground
+        source={{ uri: sectionData.backgroundImage }}
+        style={[
+          {
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            overflow: 'hidden',
+          },
+          getLayoutStyles(sectionData.styles),
+          getLayoutStyles(sectionData?.customStyles || {}),
+          getViewStyles(sectionData.styles),
+          getViewStyles(sectionData?.customStyles || {}),
+        ]}
+        {...section.data.customProps}
+      >
+        {renderChildren()}
+      </ImageBackground>
+    );
+  }
+
   // If scrollable, wrap in ScrollView
   if (isScrollable) {
     return (
@@ -59,14 +83,10 @@ export const renderSection = (
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
-          ...[
-            getLayoutStyles(sectionData.styles),
-            getLayoutStyles(sectionData?.customStyles || {}),
-          ],
-          ...[
-            getViewStyles(sectionData.styles),
-            getViewStyles(sectionData?.customStyles || {}),
-          ],
+          getLayoutStyles(sectionData.styles),
+          getLayoutStyles(sectionData?.customStyles || {}),
+          getViewStyles(sectionData.styles),
+          getViewStyles(sectionData?.customStyles || {}),
         ]}
         {...section.data.customProps}
       >

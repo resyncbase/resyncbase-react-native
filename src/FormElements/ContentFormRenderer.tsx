@@ -1,5 +1,6 @@
+/* eslint-disable react-native/no-inline-styles */
 import React, { useMemo } from 'react';
-import { View, Linking, Alert } from 'react-native';
+import { View, Linking, Alert, ImageBackground } from 'react-native';
 import * as Yup from 'yup';
 import type {
   ContentItem,
@@ -51,6 +52,7 @@ const renderFormSection = (
   // Check if section is scrollable
   const isScrollable = section.isScrollable;
   const scrollOptions = sectionData.scrollOptions || { scrollType: 'vertical' };
+  const backgroundImage = sectionData.backgroundImage;
 
   // Render children with form state
   const renderChildren = () => (
@@ -96,6 +98,28 @@ const renderFormSection = (
     </>
   );
 
+  if (backgroundImage) {
+    return (
+      <ImageBackground
+        source={{ uri: backgroundImage }}
+        style={[
+          {
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+          },
+          getLayoutStyles(sectionData.styles),
+          getLayoutStyles(sectionData?.customStyles || {}),
+          getViewStyles(sectionData.styles),
+          getViewStyles(sectionData?.customStyles || {}),
+        ]}
+        {...section.data.customProps}
+      >
+        {renderChildren()}
+      </ImageBackground>
+    );
+  }
+
   // If scrollable, wrap in ScrollView
   if (isScrollable) {
     return (
@@ -104,14 +128,10 @@ const renderFormSection = (
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
-          ...[
-            getLayoutStyles(sectionData.styles),
-            getLayoutStyles(sectionData?.customStyles || {}),
-          ],
-          ...[
-            getViewStyles(sectionData.styles),
-            getViewStyles(sectionData?.customStyles || {}),
-          ],
+          getLayoutStyles(sectionData.styles),
+          getLayoutStyles(sectionData?.customStyles || {}),
+          getViewStyles(sectionData.styles),
+          getViewStyles(sectionData?.customStyles || {}),
         ]}
         {...section.data.customProps}
       >
