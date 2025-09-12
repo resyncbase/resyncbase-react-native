@@ -39,14 +39,10 @@ export const renderElement = (
       return (
         <Text
           style={[
-            ...[
-              getTextStyles(elementData.styles),
-              getTextStyles(elementData?.customStyles || {}),
-            ],
-            ...[
-              getViewStyles(elementData.styles),
-              getViewStyles(elementData?.customStyles || {}),
-            ],
+            getTextStyles(elementData.styles),
+            getTextStyles(elementData?.customStyles || {}),
+            getViewStyles(elementData.styles),
+            getViewStyles(elementData?.customStyles || {}),
           ]}
           {...elementData.customProps}
         >

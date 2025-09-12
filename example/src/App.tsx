@@ -39,13 +39,12 @@ export default function App() {
         {/* <View style={{ backgroundColor: 'brown', }}> */}
         {loaded && (
           <ResyncBaseContentView
-            contentViewName="View2"
+            contentViewName="HomeWelcomeCard"
             functionRegistry={{
               handleSectionClick: handleSectionClicked,
             }}
           />
         )}
-        {/* </View> */}
       </View>
     </SafeAreaView>
   );
@@ -56,6 +55,8 @@ const styles = StyleSheet.create({
     flex: 1,
     // backgroundColor: 'orange',
     alignItems: 'center',
-    justifyContent: 'center',
+    // justifyContent: 'center',
+    padding: 16,
+    gap: 10,
   },
 });

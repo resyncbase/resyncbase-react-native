@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import { ImageBackground, Pressable, ScrollView } from 'react-native';
+import { ImageBackground, Pressable, ScrollView, View } from 'react-native';
 import type {
   ContentItem,
   FunctionRegistry,
@@ -56,21 +56,26 @@ export const renderSection = (
     return (
       <ImageBackground
         source={{ uri: sectionData.backgroundImage }}
-        style={[
-          {
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            overflow: 'hidden',
-          },
-          getLayoutStyles(sectionData.styles),
-          getLayoutStyles(sectionData?.customStyles || {}),
-          getViewStyles(sectionData.styles),
-          getViewStyles(sectionData?.customStyles || {}),
-        ]}
-        {...section.data.customProps}
+        style={{
+          borderRadius: sectionData.styles?.borderRadius || 0,
+          overflow: 'hidden',
+        }}
+        resizeMode={sectionData?.customStyles?.resizeMode || 'cover'}
       >
-        {renderChildren()}
+        <View
+          style={[
+            getLayoutStyles(sectionData.styles),
+            getLayoutStyles(sectionData?.customStyles || {}),
+            getViewStyles(sectionData.styles),
+            getViewStyles(sectionData?.customStyles || {}),
+            {
+              backgroundColor: 'transparent', // Ensure background is transparent when using ImageBackground
+            },
+          ]}
+          {...section.data.customProps}
+        >
+          {renderChildren()}
+        </View>
       </ImageBackground>
     );
   }
