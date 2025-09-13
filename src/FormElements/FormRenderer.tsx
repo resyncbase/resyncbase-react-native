@@ -11,9 +11,11 @@ import {
   getTextStyles,
   getViewStyles,
 } from '../utils/styleKeys';
+import type { ContentViewItem } from '../store/contentModel';
 
 interface FormRendererProps {
   element: ContentItem;
+  contentItem: ContentViewItem;
   value: any;
   onChange: (value: any) => void;
   onBlur?: () => void;
@@ -26,6 +28,7 @@ interface FormRendererProps {
 
 export const FormRenderer: React.FC<FormRendererProps> = ({
   element,
+  contentItem,
   value,
   onChange,
   onBlur,
@@ -48,6 +51,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           error={error}
           touched={touched}
           disabled={disabled}
+          contentItem={contentItem}
         />
       );
 
@@ -61,6 +65,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           error={error}
           touched={touched}
           disabled={disabled}
+          contentItem={contentItem}
         />
       );
 
@@ -74,6 +79,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           error={error}
           touched={touched}
           disabled={disabled}
+          contentItem={contentItem}
         />
       );
 
@@ -87,6 +93,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           error={error}
           touched={touched}
           disabled={disabled}
+          contentItem={contentItem}
         />
       );
 
@@ -100,6 +107,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           error={error}
           touched={touched}
           disabled={disabled}
+          contentItem={contentItem}
         />
       );
     case 'button':

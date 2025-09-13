@@ -89,6 +89,7 @@ const RenderFormSection = ({
               touched={formState.touched[child.name] as boolean | undefined}
               disabled={formState.isSubmitting}
               loading={formState.isSubmitting}
+              contentItem={contentItem}
             />
           ) : (
             <RenderElement
@@ -150,14 +151,10 @@ const RenderFormSection = ({
       onPress={handleClick}
       key={section.itemId}
       style={[
-        ...[
-          getLayoutStyles(sectionData.styles),
-          getLayoutStyles(sectionData?.customStyles || {}),
-        ],
-        ...[
-          getViewStyles(sectionData.styles),
-          getViewStyles(sectionData?.customStyles || {}),
-        ],
+        getLayoutStyles(sectionData.styles),
+        getLayoutStyles(sectionData?.customStyles || {}),
+        getViewStyles(sectionData.styles),
+        getViewStyles(sectionData?.customStyles || {}),
       ]}
       {...section.data.customProps}
     >
@@ -194,10 +191,6 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
     }
   ) => {
     if (element.type === 'section') {
-      // console.log(
-      //   'rendering section',
-      //   JSON.stringify(element.data.styles, null, 2)
-      // );
       // Render section with form state using specialized form section renderer
       return (
         <RenderFormSection
@@ -209,6 +202,15 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         />
       );
     } else {
+      if (['text', 'image', ''].includes(element.elementType as string)) {
+        return (
+          <RenderElement
+            element={element}
+            dataItem={undefined}
+            contentItem={contentItem}
+          />
+        );
+      }
       // Render form element
       return (
         <FormRenderer
@@ -222,13 +224,14 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
           touched={formState.touched[element.name] as boolean | undefined}
           disabled={formState.isSubmitting}
           loading={formState.isSubmitting}
+          contentItem={contentItem}
         />
       );
     }
   };
 
   // Get child elements of this form
-  const formElements = getChildren(form.itemId);
+  const formElements = getChildren(form.itemId, contentItem?.content);
 
   // Helper function to recursively collect all form elements (including those in sections)
   const getAllFormElements = (items: ContentItem[]): ContentItem[] => {
@@ -590,7 +593,6 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         touched,
         isSubmitting,
       }) => {
-        console.log('isSubmitting ..........', isSubmitting);
         return form.isScrollable ? (
           <ScrollView
             // showsHorizontalScrollIndicator={false}

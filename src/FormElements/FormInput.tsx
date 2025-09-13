@@ -1,10 +1,11 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import { TextInput, Text, View, StyleSheet } from 'react-native';
-import type { ContentElement, FormProperty } from '../types';
+import type { ContentItem, FormProperty } from '../types';
 import type { ContentViewItem } from '../store/contentModel';
+import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 
 interface FormInputProps {
-  element: ContentElement;
+  element: ContentItem;
   contentItem: ContentViewItem;
   value: string;
   onChange: (value: string) => void;
@@ -57,11 +58,20 @@ export const FormInput: React.FC<FormInputProps> = ({
   };
 
   return (
-    <View style={{ width: '100%' }}>
+    <View
+      style={{
+        width: data.styles.width || data?.customStyles?.width || '100%',
+      }}
+    >
       {data.label && <Text style={[data.labelStyle]}>{data.label}</Text>}
 
       <TextInput
-        style={[data.styles, data.customStyles]}
+        style={[
+          getViewStyles(data.styles),
+          getViewStyles(data.customStyles || {}),
+          getLayoutStyles(data.styles),
+          getLayoutStyles(data.customStyles || {}),
+        ]}
         value={value}
         onChangeText={onChange}
         onBlur={onBlur}
@@ -74,7 +84,7 @@ export const FormInput: React.FC<FormInputProps> = ({
         editable={!disabled}
         maxLength={data.maxLength}
         multiline={false}
-        {...element?.properties?.customProps}
+        {...data?.customProps}
       />
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}

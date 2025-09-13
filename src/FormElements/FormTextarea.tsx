@@ -32,7 +32,12 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
   const maxLength = properties.maxLength;
 
   return (
-    <View style={{ width: '100%' }}>
+    <View
+      style={{
+        width:
+          properties.styles.width || properties?.customStyles?.width || '100%',
+      }}
+    >
       {properties.label && (
         <Text style={[properties.labelStyle]}>{properties.label}</Text>
       )}

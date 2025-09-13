@@ -55,7 +55,12 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   };
 
   return (
-    <View style={{ width: '100%' }}>
+    <View
+      style={{
+        width:
+          properties.styles.width || properties?.customStyles?.width || '100%',
+      }}
+    >
       {/* {label && <Text style={[properties.labelStyle]}>{label}</Text>} */}
 
       <TouchableOpacity
