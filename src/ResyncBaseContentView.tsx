@@ -16,8 +16,8 @@ import type {
   LogAnalytics,
 } from './types';
 import { ResyncBase } from 'resyncbase';
-import { renderList } from './ContentView/list';
-import { renderSection } from './ContentView/section';
+import { RenderList } from './ContentView/list';
+import { RenderSection } from './ContentView/section';
 import { ContentFormRenderer } from './FormElements';
 
 /**
@@ -68,9 +68,9 @@ export const ResyncBaseContentView = ({
           (item: any) => item.name === contentViewName
         );
         if (theContent) {
-          setContent(theContent);
+          setContent(theContent as ContentView);
           if (theContent?.contents) {
-            setContentItems(theContent.contents);
+            setContentItems(theContent.contents as ContentItem[]);
           }
         }
       }
@@ -139,13 +139,13 @@ export const ResyncBaseContentView = ({
         if (item.type === 'list') {
           return (
             <Fragment key={item.itemId}>
-              {renderList(
-                item,
-                getChildren,
-                functionRegistry,
-                navigationRegistry,
-                logAnalytics
-              )}
+              <RenderList
+                list={item}
+                getChildren={getChildren}
+                functionRegistry={functionRegistry}
+                navigationRegistry={navigationRegistry}
+                contentView={content}
+              />
             </Fragment>
           );
         }
@@ -165,13 +165,13 @@ export const ResyncBaseContentView = ({
         if (item.type === 'section') {
           return (
             <Fragment key={item.itemId}>
-              {renderSection(
-                item,
-                getChildren,
-                functionRegistry,
-                navigationRegistry,
-                logAnalytics
-              )}
+              <RenderSection
+                section={item}
+                getChildren={getChildren}
+                functionRegistry={functionRegistry}
+                navigationRegistry={navigationRegistry}
+                contentView={content}
+              />
             </Fragment>
           );
         }

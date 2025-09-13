@@ -2,24 +2,34 @@
 import { ImageBackground, Pressable, ScrollView, View } from 'react-native';
 import type {
   ContentItem,
+  ContentView,
   FunctionRegistry,
   LogAnalytics,
   NavigationRegistry,
   SectionProperty,
 } from '../types';
-import { renderElement } from './element';
+import { RenderElement } from './element';
 import { onClick } from '../utils/onClick';
 import { Fragment } from 'react/jsx-runtime';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 
-export const renderSection = (
-  section: ContentItem,
-  getChildren: (parentItemId: string) => ContentItem[],
-  functionRegistry?: FunctionRegistry,
-  navigationRegistry?: NavigationRegistry,
-  dataItem?: Record<string, any>,
-  logAnalytics?: LogAnalytics
-) => {
+export const RenderSection = ({
+  section,
+  getChildren,
+  functionRegistry,
+  navigationRegistry,
+  dataItem,
+  logAnalytics,
+  contentView,
+}: {
+  section: ContentItem;
+  getChildren: (parentItemId: string) => ContentItem[];
+  functionRegistry?: FunctionRegistry;
+  navigationRegistry?: NavigationRegistry;
+  dataItem?: Record<string, any>;
+  logAnalytics?: LogAnalytics;
+  contentView?: ContentView;
+}) => {
   const sectionData = section.data as SectionProperty;
 
   const handleClick = (itemData?: Record<string, any>) => {
@@ -43,13 +53,14 @@ export const renderSection = (
     <>
       {children.map((child) => (
         <Fragment key={child.itemId}>
-          {renderElement(
-            child,
-            dataItem || {},
-            functionRegistry,
-            navigationRegistry,
-            logAnalytics
-          )}
+          <RenderElement
+            element={child}
+            dataItem={dataItem || {}}
+            functionRegistry={functionRegistry}
+            navigationRegistry={navigationRegistry}
+            logAnalytics={logAnalytics}
+            contentView={contentView}
+          />
         </Fragment>
       ))}
     </>

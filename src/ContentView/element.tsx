@@ -1,6 +1,7 @@
 import { Text, TouchableOpacity, Image } from 'react-native';
 import type {
   ContentItem,
+  ContentView,
   FunctionRegistry,
   LogAnalytics,
   NavigationRegistry,
@@ -15,13 +16,21 @@ import {
   getViewStyles,
 } from '../utils/styleKeys';
 
-export const renderElement = (
-  element: ContentItem,
-  dataItem?: Record<string, any>,
-  functionRegistry?: FunctionRegistry,
-  navigationRegistry?: NavigationRegistry,
-  logAnalytics?: LogAnalytics
-) => {
+export const RenderElement = ({
+  element,
+  dataItem,
+  functionRegistry,
+  navigationRegistry,
+  logAnalytics,
+  contentView,
+}: {
+  element: ContentItem;
+  dataItem?: Record<string, any>;
+  functionRegistry?: FunctionRegistry;
+  navigationRegistry?: NavigationRegistry;
+  logAnalytics?: LogAnalytics;
+  contentView?: ContentView;
+}) => {
   if (!element.isVisible) return null;
 
   const elementData = element.data as any;

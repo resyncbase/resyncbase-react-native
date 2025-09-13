@@ -16,27 +16,35 @@ import { Pressable, ScrollView } from 'react-native';
 import { Fragment } from 'react/jsx-runtime';
 import { onClick } from '../utils/onClick';
 import type { SectionProperty } from '../types';
-import { renderElement } from '../ContentView/element';
+import { RenderElement } from '../ContentView/element';
 
 // Specialized section renderer for forms that can handle form elements with form state
-const renderFormSection = (
-  section: ContentItem,
-  getChildren: (parentItemId: string) => ContentItem[],
-  formValues: Record<string, any>,
+const RenderFormSection = ({
+  section,
+  getChildren,
+  formValues,
+  formHandlers,
+  formState,
+  functionRegistry,
+  navigationRegistry,
+}: {
+  section: ContentItem;
+  getChildren: (parentItemId: string) => ContentItem[];
+  formValues: Record<string, any>;
   formHandlers: {
     handleChange: (field: string) => (value: any) => void;
     handleBlur: (field: string) => () => void;
     handleSubmit: () => void;
     setFieldTouched: (field: string) => void;
-  },
+  };
   formState: {
     errors: Record<string, any>;
     touched: Record<string, any>;
     isSubmitting: boolean;
-  },
-  functionRegistry?: FunctionRegistry,
-  navigationRegistry?: NavigationRegistry
-) => {
+  };
+  functionRegistry?: FunctionRegistry;
+  navigationRegistry?: NavigationRegistry;
+}) => {
   const sectionData = section.data as SectionProperty;
 
   const handleClick = () => {
@@ -62,15 +70,15 @@ const renderFormSection = (
         <Fragment key={child.itemId}>
           {child.type === 'section' ? (
             // Recursively render nested sections
-            renderFormSection(
-              child,
-              getChildren,
-              formValues,
-              formHandlers,
-              formState,
-              functionRegistry,
-              navigationRegistry
-            )
+            <RenderFormSection
+              section={child}
+              getChildren={getChildren}
+              formValues={formValues}
+              formHandlers={formHandlers}
+              formState={formState}
+              functionRegistry={functionRegistry}
+              navigationRegistry={navigationRegistry}
+            />
           ) : [
               'input',
               'select',
@@ -81,6 +89,7 @@ const renderFormSection = (
             ].includes(child.elementType as string) ? (
             // Render form element with form state
             <FormRenderer
+              key={child.itemId}
               element={child as any}
               value={formValues[child.name]}
               onChange={formHandlers.handleChange(child.name)}
@@ -92,7 +101,13 @@ const renderFormSection = (
               loading={formState.isSubmitting}
             />
           ) : (
-            renderElement(child, {}, functionRegistry, navigationRegistry)
+            <RenderElement
+              element={child}
+              dataItem={undefined}
+              functionRegistry={functionRegistry}
+              navigationRegistry={navigationRegistry}
+              // logAnalytics={logAnalytics}
+            />
           )}
         </Fragment>
       ))}
@@ -176,7 +191,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   getChildren,
   functionRegistry,
   navigationRegistry,
-  logAnalytics,
+  logAnalytics: _logAnalytics,
 }) => {
   const formData = form.data as FormProperty;
 
@@ -202,14 +217,16 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
       //   JSON.stringify(element.data.styles, null, 2)
       // );
       // Render section with form state using specialized form section renderer
-      return renderFormSection(
-        element,
-        getChildren,
-        formValues,
-        formHandlers,
-        formState,
-        functionRegistry,
-        navigationRegistry
+      return (
+        <RenderFormSection
+          section={element}
+          getChildren={getChildren}
+          formValues={formValues}
+          formHandlers={formHandlers}
+          formState={formState}
+          functionRegistry={functionRegistry}
+          navigationRegistry={navigationRegistry}
+        />
       );
     } else {
       // Render form element

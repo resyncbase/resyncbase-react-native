@@ -1,23 +1,32 @@
 import { View, Pressable, FlatList, StyleSheet, Text } from 'react-native';
 import type {
   ContentItem,
+  ContentView,
   FunctionRegistry,
   NavigationRegistry,
   ListProperty,
   LogAnalytics,
 } from '../types';
-import { renderSection } from './section';
+import { RenderSection } from './section';
 import { onClick } from '../utils/onClick';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 import { Fragment } from 'react/jsx-runtime';
 
-export const renderList = (
-  list: ContentItem,
-  getChildren: (parentItemId: string) => ContentItem[],
-  functionRegistry?: FunctionRegistry,
-  navigationRegistry?: NavigationRegistry,
-  logAnalytics?: LogAnalytics
-) => {
+export const RenderList = ({
+  list,
+  getChildren,
+  functionRegistry,
+  navigationRegistry,
+  logAnalytics,
+  contentView,
+}: {
+  list: ContentItem;
+  getChildren: (parentItemId: string) => ContentItem[];
+  functionRegistry?: FunctionRegistry;
+  navigationRegistry?: NavigationRegistry;
+  logAnalytics?: LogAnalytics;
+  contentView?: ContentView;
+}) => {
   const listData = list.data as ListProperty;
   const hasData = listData.data && listData.data.length > 0;
 
@@ -41,12 +50,14 @@ export const renderList = (
       <View key={`list-${list.itemId}`} style={styles.templatePreview}>
         {templateSection ? (
           <Fragment key={`${templateSection.itemId}-template`}>
-            {renderSection(
-              templateSection,
-              getChildren,
-              functionRegistry,
-              navigationRegistry
-            )}
+            <RenderSection
+              section={templateSection}
+              getChildren={getChildren}
+              functionRegistry={functionRegistry}
+              navigationRegistry={navigationRegistry}
+              logAnalytics={logAnalytics}
+              contentView={contentView}
+            />
           </Fragment>
         ) : (
           <Text style={styles.emptyText}>No template section found</Text>
@@ -80,13 +91,15 @@ export const renderList = (
         >
           {templateSection ? (
             <Fragment key={`${templateSection.itemId}-${index}`}>
-              {renderSection(
-                templateSection,
-                getChildren,
-                functionRegistry,
-                navigationRegistry,
-                dataItem // Pass data item for data binding
-              )}
+              <RenderSection
+                section={templateSection}
+                getChildren={getChildren}
+                functionRegistry={functionRegistry}
+                navigationRegistry={navigationRegistry}
+                dataItem={dataItem}
+                logAnalytics={logAnalytics}
+                contentView={contentView}
+              />
             </Fragment>
           ) : null}
         </View>
