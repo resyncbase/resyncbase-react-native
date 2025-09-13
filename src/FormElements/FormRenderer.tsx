@@ -107,14 +107,10 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
         <TouchableOpacity
           key={element.itemId}
           style={[
-            ...[
-              getLayoutStyles(element?.data?.styles),
-              getLayoutStyles(element.data?.customStyles || {}),
-            ],
-            ...[
-              getViewStyles(element?.data?.styles),
-              getViewStyles(element.data?.customStyles || {}),
-            ],
+            getLayoutStyles(element?.data?.styles),
+            getLayoutStyles(element.data?.customStyles || {}),
+            getViewStyles(element?.data?.styles),
+            getViewStyles(element.data?.customStyles || {}),
           ]}
           onPress={onSubmit}
           disabled={disabled}
@@ -125,11 +121,9 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           ) : (
             <Text
               style={[
-                ...[
-                  getTextStyles(element?.data?.styles),
-                  getTextStyles(element.data?.customStyles || {}),
-                  { width: '100%' },
-                ],
+                getTextStyles(element?.data?.styles),
+                getTextStyles(element.data?.customStyles || {}),
+                { width: '100%' },
               ]}
               {...element?.data?.customProps}
             >

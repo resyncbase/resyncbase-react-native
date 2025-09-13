@@ -2,13 +2,7 @@
 import React, { useMemo } from 'react';
 import { View, Linking, Alert, ImageBackground } from 'react-native';
 import * as Yup from 'yup';
-import type {
-  ContentItem,
-  NavigationRegistry,
-  FunctionRegistry,
-  FormProperty,
-  LogAnalytics,
-} from '../types';
+import type { ContentItem, FormProperty } from '../types';
 import { FormRenderer } from './FormRenderer';
 import { Formik } from 'formik';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
@@ -17,19 +11,19 @@ import { Fragment } from 'react/jsx-runtime';
 import { onClick } from '../utils/onClick';
 import type { SectionProperty } from '../types';
 import { RenderElement } from '../ContentView/element';
+import type { ContentViewItem } from '../store/contentModel';
+import { getChildren } from '../utils';
 
 // Specialized section renderer for forms that can handle form elements with form state
 const RenderFormSection = ({
   section,
-  getChildren,
   formValues,
   formHandlers,
   formState,
-  functionRegistry,
-  navigationRegistry,
+  contentItem,
 }: {
   section: ContentItem;
-  getChildren: (parentItemId: string) => ContentItem[];
+  contentItem: ContentViewItem;
   formValues: Record<string, any>;
   formHandlers: {
     handleChange: (field: string) => (value: any) => void;
@@ -42,21 +36,19 @@ const RenderFormSection = ({
     touched: Record<string, any>;
     isSubmitting: boolean;
   };
-  functionRegistry?: FunctionRegistry;
-  navigationRegistry?: NavigationRegistry;
 }) => {
   const sectionData = section.data as SectionProperty;
 
   const handleClick = () => {
     onClick({
       clickAction: sectionData?.clickAction || null,
-      functionRegistry,
-      navigationRegistry,
+      functionRegistry: contentItem?.functionRegistry,
+      navigationRegistry: contentItem?.navigationRegistry,
     });
   };
 
   // Get child elements of this section
-  const children = getChildren(section.itemId);
+  const children = getChildren(section.itemId, contentItem?.content);
 
   // Check if section is scrollable
   const isScrollable = section.isScrollable;
@@ -72,12 +64,10 @@ const RenderFormSection = ({
             // Recursively render nested sections
             <RenderFormSection
               section={child}
-              getChildren={getChildren}
               formValues={formValues}
               formHandlers={formHandlers}
               formState={formState}
-              functionRegistry={functionRegistry}
-              navigationRegistry={navigationRegistry}
+              contentItem={contentItem}
             />
           ) : [
               'input',
@@ -104,9 +94,7 @@ const RenderFormSection = ({
             <RenderElement
               element={child}
               dataItem={undefined}
-              functionRegistry={functionRegistry}
-              navigationRegistry={navigationRegistry}
-              // logAnalytics={logAnalytics}
+              contentItem={contentItem}
             />
           )}
         </Fragment>
@@ -180,18 +168,12 @@ const RenderFormSection = ({
 
 interface ContentFormRendererProps {
   form: ContentItem;
-  getChildren: (parentItemId: string) => ContentItem[];
-  functionRegistry?: FunctionRegistry;
-  navigationRegistry?: NavigationRegistry;
-  logAnalytics?: LogAnalytics;
+  contentItem: ContentViewItem;
 }
 
 export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   form,
-  getChildren,
-  functionRegistry,
-  navigationRegistry,
-  logAnalytics: _logAnalytics,
+  contentItem,
 }) => {
   const formData = form.data as FormProperty;
 
@@ -220,12 +202,10 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
       return (
         <RenderFormSection
           section={element}
-          getChildren={getChildren}
           formValues={formValues}
           formHandlers={formHandlers}
           formState={formState}
-          functionRegistry={functionRegistry}
-          navigationRegistry={navigationRegistry}
+          contentItem={contentItem}
         />
       );
     } else {
@@ -277,6 +257,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
 
   const onSubmit = async (values: Record<string, any>) => {
     console.log('values ======xxxxx', values);
+    const { functionRegistry, navigationRegistry } = contentItem;
     if (formData.submissionType === 'function') {
       const funcName = formData.submissionSettings?.functionName;
       if (funcName && functionRegistry?.[funcName]) {
@@ -616,14 +597,10 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
             // showsVerticalScrollIndicator={false}
             nestedScrollEnabled={true}
             contentContainerStyle={[
-              ...[
-                getLayoutStyles(formData.styles),
-                getLayoutStyles(formData?.customStyles || {}),
-              ],
-              ...[
-                getViewStyles(formData.styles),
-                getViewStyles(formData?.customStyles || {}),
-              ],
+              getLayoutStyles(formData.styles),
+              getLayoutStyles(formData?.customStyles || {}),
+              getViewStyles(formData.styles),
+              getViewStyles(formData?.customStyles || {}),
             ]}
           >
             {sortedElements.map((element) =>
@@ -648,15 +625,10 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         ) : (
           <View
             style={[
-              ...[
-                getLayoutStyles(formData.styles),
-                getLayoutStyles(formData?.customStyles || {}),
-              ],
-              ...[
-                getViewStyles(formData.styles),
-                getViewStyles(formData?.customStyles || {}),
-                // { width: '100%', backgroundColor: 'red' },
-              ],
+              getLayoutStyles(formData.styles),
+              getLayoutStyles(formData?.customStyles || {}),
+              getViewStyles(formData.styles),
+              getViewStyles(formData?.customStyles || {}),
             ]}
           >
             {sortedElements.map((element) =>

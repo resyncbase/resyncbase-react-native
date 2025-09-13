@@ -9,9 +9,11 @@ import {
   type ViewStyle,
 } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
+import type { ContentViewItem } from '../store/contentModel';
 
 interface FormSelectProps {
   element: ContentItem;
+  contentItem: ContentViewItem;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -22,6 +24,7 @@ interface FormSelectProps {
 
 export const FormSelect: React.FC<FormSelectProps> = ({
   element,
+  contentItem,
   value,
   onChange,
   onBlur,

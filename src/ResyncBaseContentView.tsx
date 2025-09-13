@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, Fragment } from 'react';
+import { useEffect, useMemo, Fragment } from 'react';
 import {
   View,
   Text,
@@ -9,16 +9,15 @@ import {
   type ViewStyle,
 } from 'react-native';
 import type {
-  ContentItem,
-  ContentView,
   NavigationRegistry,
   FunctionRegistry,
   LogAnalytics,
 } from './types';
-import { ResyncBase } from 'resyncbase';
 import { RenderList } from './ContentView/list';
 import { RenderSection } from './ContentView/section';
 import { ContentFormRenderer } from './FormElements';
+import { useShallow } from 'zustand/shallow';
+import { contentModel, type ContentViewItem } from './store/contentModel';
 
 /**
  * ResyncBase Content View Component
@@ -53,48 +52,22 @@ export const ResyncBaseContentView = ({
   navigationRegistry,
   logAnalytics,
 }: ResyncBaseContentViewProps) => {
-  const [loading, setLoading] = useState(true);
-  const [content, setContent] = useState<ContentView | null>(null);
-  const [contentItems, setContentItems] = useState<ContentItem[]>([]);
-
-  useEffect(() => {
-    if (contentViewName) {
-      // Fetch content based on contentViewName
-      const content_ = ResyncBase.getContent();
-      // console.log('content_', content_);
-      setLoading(false);
-      if (content_) {
-        const theContent = content_.find(
-          (item: any) => item.name === contentViewName
-        );
-        if (theContent) {
-          setContent(theContent as ContentView);
-          if (theContent?.contents) {
-            setContentItems(theContent.contents as ContentItem[]);
-          }
-        }
-      }
-    }
-  }, [contentViewName]);
-
-  // Get root level content items (those without parentItemId) and sort by order
-  const rootContentItems = useMemo(
-    () =>
-      contentItems
-        .filter((item) => item.isVisible && !item.parentItemId)
-        .sort((a, b) => a.order - b.order),
-    [contentItems]
+  // Get per-instance content state
+  const content = contentModel(
+    useShallow((state) => state.contentViews[contentViewName])
   );
 
-  // Helper function to get children of a content item
-  const getChildren = (parentItemId: string) => {
-    return contentItems
-      .filter((item) => item.isVisible && item.parentItemId === parentItemId)
-      .sort((a, b) => a.order - b.order);
-  };
+  // store state
+  useEffect(() => {
+    contentModel.getState().loadContentView(contentViewName, {
+      functionRegistry,
+      navigationRegistry,
+      logAnalytics,
+    });
+  }, [functionRegistry, navigationRegistry, logAnalytics, contentViewName]);
 
   // Render loading state
-  if (loading) {
+  if (content?.loading) {
     if (loadingComponent) {
       return loadingComponent;
     }
@@ -107,7 +80,7 @@ export const ResyncBaseContentView = ({
   }
 
   // Render error state
-  if (!loading && !content) {
+  if (!content) {
     if (errorComponent) {
       return errorComponent;
     }
@@ -121,16 +94,31 @@ export const ResyncBaseContentView = ({
     );
   }
 
-  // Render empty state
-  if (!content || rootContentItems.length === 0) {
-    if (emptyComponent) {
-      return emptyComponent;
+  if (emptyComponent && content.content?.contents?.length === 0) {
+    return emptyComponent;
+  }
+
+  return <RenderContentItem contentItem={content} />;
+};
+
+const RenderContentItem = ({
+  contentItem,
+}: {
+  contentItem: ContentViewItem;
+}) => {
+  // Get root level content items (those without parentItemId) and sort by order
+  const { content } = contentItem;
+  const rootContentItems = useMemo(() => {
+    if (content) {
+      return content?.contents
+        ?.filter((item_) => item_.isVisible && !item_.parentItemId)
+        .sort((a, b) => a.order - b.order);
     }
-    return (
-      <View style={[style]}>
-        <Text style={styles.emptyText}>No content to display</Text>
-      </View>
-    );
+    return [];
+  }, [content]);
+
+  if (!content || rootContentItems.length === 0) {
+    return null;
   }
 
   return (
@@ -139,39 +127,21 @@ export const ResyncBaseContentView = ({
         if (item.type === 'list') {
           return (
             <Fragment key={item.itemId}>
-              <RenderList
-                list={item}
-                getChildren={getChildren}
-                functionRegistry={functionRegistry}
-                navigationRegistry={navigationRegistry}
-                contentView={content}
-              />
+              <RenderList list={item} contentItem={contentItem} />
             </Fragment>
           );
         }
         if (item.type === 'form') {
           return (
             <Fragment key={item.itemId}>
-              <ContentFormRenderer
-                form={item}
-                getChildren={getChildren}
-                functionRegistry={functionRegistry}
-                navigationRegistry={navigationRegistry}
-                logAnalytics={logAnalytics}
-              />
+              <ContentFormRenderer form={item} contentItem={contentItem} />
             </Fragment>
           );
         }
         if (item.type === 'section') {
           return (
             <Fragment key={item.itemId}>
-              <RenderSection
-                section={item}
-                getChildren={getChildren}
-                functionRegistry={functionRegistry}
-                navigationRegistry={navigationRegistry}
-                contentView={content}
-              />
+              <RenderSection section={item} contentItem={contentItem} />
             </Fragment>
           );
         }

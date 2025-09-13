@@ -2,8 +2,10 @@ import React, { Fragment } from 'react';
 import { TextInput, Text, View, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
+import type { ContentViewItem } from '../store/contentModel';
 interface FormTextareaProps {
   element: ContentItem;
+  contentItem: ContentViewItem;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -14,6 +16,7 @@ interface FormTextareaProps {
 
 export const FormTextarea: React.FC<FormTextareaProps> = ({
   element,
+  contentItem,
   value,
   onChange,
   onBlur,

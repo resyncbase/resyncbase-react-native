@@ -1,11 +1,5 @@
 import { Text, TouchableOpacity, Image } from 'react-native';
-import type {
-  ContentItem,
-  ContentView,
-  FunctionRegistry,
-  LogAnalytics,
-  NavigationRegistry,
-} from '../types';
+import type { ContentItem } from '../types';
 import { getElementContent, getElementImageUrl } from '../utils';
 import { onClick } from '../utils/onClick';
 import { FormRenderer } from '../FormElements';
@@ -15,22 +9,18 @@ import {
   getTextStyles,
   getViewStyles,
 } from '../utils/styleKeys';
+import type { ContentViewItem } from '../store/contentModel';
 
 export const RenderElement = ({
   element,
   dataItem,
-  functionRegistry,
-  navigationRegistry,
-  logAnalytics,
-  contentView,
+  contentItem,
 }: {
   element: ContentItem;
   dataItem?: Record<string, any>;
-  functionRegistry?: FunctionRegistry;
-  navigationRegistry?: NavigationRegistry;
-  logAnalytics?: LogAnalytics;
-  contentView?: ContentView;
+  contentItem?: ContentViewItem;
 }) => {
+  if (!element || !contentItem) return null;
   if (!element.isVisible) return null;
 
   const elementData = element.data as any;
@@ -39,8 +29,8 @@ export const RenderElement = ({
   const handleClick = () => {
     onClick({
       clickAction: elementData?.clickAction || null,
-      functionRegistry,
-      navigationRegistry,
+      functionRegistry: contentItem?.functionRegistry,
+      navigationRegistry: contentItem?.navigationRegistry,
       dataItem: dataItem,
     });
   };

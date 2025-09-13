@@ -1,48 +1,37 @@
 /* eslint-disable react-native/no-inline-styles */
 import { ImageBackground, Pressable, ScrollView, View } from 'react-native';
-import type {
-  ContentItem,
-  ContentView,
-  FunctionRegistry,
-  LogAnalytics,
-  NavigationRegistry,
-  SectionProperty,
-} from '../types';
+import type { ContentItem, SectionProperty } from '../types';
 import { RenderElement } from './element';
 import { onClick } from '../utils/onClick';
 import { Fragment } from 'react/jsx-runtime';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
+import { type ContentViewItem } from '../store/contentModel';
+import { getChildren } from '../utils';
 
 export const RenderSection = ({
   section,
-  getChildren,
-  functionRegistry,
-  navigationRegistry,
+  contentItem,
   dataItem,
-  logAnalytics,
-  contentView,
 }: {
-  section: ContentItem;
-  getChildren: (parentItemId: string) => ContentItem[];
-  functionRegistry?: FunctionRegistry;
-  navigationRegistry?: NavigationRegistry;
+  section?: ContentItem;
+  contentItem?: ContentViewItem;
   dataItem?: Record<string, any>;
-  logAnalytics?: LogAnalytics;
-  contentView?: ContentView;
 }) => {
-  const sectionData = section.data as SectionProperty;
+  if (!section || !contentItem) return null;
+
+  const sectionData = section?.data as SectionProperty;
 
   const handleClick = (itemData?: Record<string, any>) => {
     onClick({
       clickAction: sectionData?.clickAction || null,
-      functionRegistry,
-      navigationRegistry,
+      functionRegistry: contentItem?.functionRegistry,
+      navigationRegistry: contentItem?.navigationRegistry,
       dataItem: itemData || dataItem,
     });
   };
 
   // Get child elements of this section
-  const children = getChildren(section.itemId);
+  const children = getChildren(section?.itemId, contentItem?.content);
 
   // Check if section is scrollable
   const isScrollable = section.isScrollable;
@@ -56,10 +45,7 @@ export const RenderSection = ({
           <RenderElement
             element={child}
             dataItem={dataItem || {}}
-            functionRegistry={functionRegistry}
-            navigationRegistry={navigationRegistry}
-            logAnalytics={logAnalytics}
-            contentView={contentView}
+            contentItem={contentItem}
           />
         </Fragment>
       ))}

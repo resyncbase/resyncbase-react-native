@@ -1,9 +1,11 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
+import type { ContentViewItem } from '../store/contentModel';
 
 interface FormRadioProps {
   element: ContentItem;
+  contentItem: ContentViewItem;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -14,6 +16,7 @@ interface FormRadioProps {
 
 export const FormRadio: React.FC<FormRadioProps> = ({
   element,
+  contentItem,
   value,
   onChange,
   onBlur,

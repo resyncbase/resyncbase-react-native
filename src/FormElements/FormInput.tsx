@@ -1,9 +1,11 @@
 import React, { Fragment } from 'react';
 import { TextInput, Text, View, StyleSheet } from 'react-native';
 import type { ContentElement, FormProperty } from '../types';
+import type { ContentViewItem } from '../store/contentModel';
 
 interface FormInputProps {
   element: ContentElement;
+  contentItem: ContentViewItem;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -14,6 +16,7 @@ interface FormInputProps {
 
 export const FormInput: React.FC<FormInputProps> = ({
   element,
+  contentItem,
   value,
   onChange,
   onBlur,
@@ -21,7 +24,6 @@ export const FormInput: React.FC<FormInputProps> = ({
   touched,
   disabled,
 }) => {
-
   const data = element.data as FormProperty;
 
   const getKeyboardType = () => {

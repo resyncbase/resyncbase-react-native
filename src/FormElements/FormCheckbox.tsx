@@ -1,9 +1,11 @@
 import React, { Fragment } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
+import type { ContentViewItem } from '../store/contentModel';
 
 interface FormCheckboxProps {
   element: ContentItem;
+  contentItem: ContentViewItem;
   value: boolean;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -14,6 +16,7 @@ interface FormCheckboxProps {
 
 export const FormCheckbox: React.FC<FormCheckboxProps> = ({
   element,
+  contentItem,
   value,
   onChange,
   onBlur,

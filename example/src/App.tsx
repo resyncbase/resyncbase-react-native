@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Text, View, StyleSheet, Button, SafeAreaView } from 'react-native';
-import { multiply, ResyncBaseContentView } from 'resyncbase-react-native';
-import { ResyncBaseInit, ResyncBase } from 'resyncbase';
-
-const result = multiply(3, 7);
+import { View, StyleSheet, SafeAreaView } from 'react-native';
+import { ResyncBaseContentView } from 'resyncbase-react-native';
+import { ResyncBaseInit } from 'resyncbase';
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);

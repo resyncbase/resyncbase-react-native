@@ -154,5 +154,8 @@
     "languages": "js",
     "type": "library",
     "version": "0.52.1"
+  },
+  "dependencies": {
+    "zustand": "^5.0.8"
   }
 }

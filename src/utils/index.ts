@@ -1,4 +1,4 @@
-import type { ContentItem } from '../types';
+import type { ContentItem, ContentView } from '../types';
 
 /**
  * Parse {{field}} and {{x.field}} template syntax with actual data
@@ -81,4 +81,15 @@ export const getElementImageAltText = (
   const properties = elementData.properties || {};
 
   return parseTemplateContent(properties.imageAltText || 'Image', dataItem);
+};
+
+export const getChildren = (
+  parentItemId?: string,
+  contentView?: ContentView | null
+) => {
+  if (!contentView || !parentItemId) return [];
+
+  return contentView.contents
+    .filter((item) => item.isVisible && item.parentItemId === parentItemId)
+    .sort((a, b) => a.order - b.order);
 };

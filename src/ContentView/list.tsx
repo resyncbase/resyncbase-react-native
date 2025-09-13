@@ -1,45 +1,33 @@
 import { View, Pressable, FlatList, StyleSheet, Text } from 'react-native';
-import type {
-  ContentItem,
-  ContentView,
-  FunctionRegistry,
-  NavigationRegistry,
-  ListProperty,
-  LogAnalytics,
-} from '../types';
+import type { ContentItem, ListProperty } from '../types';
 import { RenderSection } from './section';
 import { onClick } from '../utils/onClick';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 import { Fragment } from 'react/jsx-runtime';
+import { type ContentViewItem } from '../store/contentModel';
+import { getChildren } from '../utils';
 
 export const RenderList = ({
   list,
-  getChildren,
-  functionRegistry,
-  navigationRegistry,
-  logAnalytics,
-  contentView,
+  contentItem,
 }: {
   list: ContentItem;
-  getChildren: (parentItemId: string) => ContentItem[];
-  functionRegistry?: FunctionRegistry;
-  navigationRegistry?: NavigationRegistry;
-  logAnalytics?: LogAnalytics;
-  contentView?: ContentView;
+  contentItem?: ContentViewItem;
 }) => {
+  if (!list || !contentItem) return null;
   const listData = list.data as ListProperty;
   const hasData = listData.data && listData.data.length > 0;
 
   // Get template section (should be 1 section that contains elements or other sections)
-  const templateSections = getChildren(list.itemId);
+  const templateSections = getChildren(list.itemId, contentItem?.content);
   const templateSection = templateSections[0]; // List should have exactly 1 template section
 
   const handleClick = (dataItem: Record<string, any>) => {
     const listDataWithClick = listData as any;
     onClick({
       clickAction: listDataWithClick?.clickAction || null,
-      functionRegistry,
-      navigationRegistry,
+      functionRegistry: contentItem?.functionRegistry,
+      navigationRegistry: contentItem?.navigationRegistry,
       dataItem,
     });
   };
@@ -52,11 +40,7 @@ export const RenderList = ({
           <Fragment key={`${templateSection.itemId}-template`}>
             <RenderSection
               section={templateSection}
-              getChildren={getChildren}
-              functionRegistry={functionRegistry}
-              navigationRegistry={navigationRegistry}
-              logAnalytics={logAnalytics}
-              contentView={contentView}
+              contentItem={contentItem}
             />
           </Fragment>
         ) : (
@@ -93,12 +77,8 @@ export const RenderList = ({
             <Fragment key={`${templateSection.itemId}-${index}`}>
               <RenderSection
                 section={templateSection}
-                getChildren={getChildren}
-                functionRegistry={functionRegistry}
-                navigationRegistry={navigationRegistry}
+                contentItem={contentItem}
                 dataItem={dataItem}
-                logAnalytics={logAnalytics}
-                contentView={contentView}
               />
             </Fragment>
           ) : null}
