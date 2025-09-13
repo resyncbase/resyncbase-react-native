@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import ResyncBase from 'resyncbase';
 import type {
   ContentView,
   FunctionRegistry,
@@ -42,9 +43,8 @@ export const contentModel = create<ContentViewState>((set, get) => ({
     }
 
     try {
-      // Import ResyncBase dynamically to avoid circular dependencies
-      const { ResyncBase } = await import('resyncbase');
-
+      console.log('========>Loading content view:', contentViewName);
+      // Use the ResyncBase singleton directly
       const allContent = ResyncBase.getContent();
       const foundContent = allContent.find(
         (item: any) => item.name === contentViewName

@@ -7,6 +7,8 @@ import { Fragment } from 'react/jsx-runtime';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 import { type ContentViewItem } from '../store/contentModel';
 import { getChildren } from '../utils';
+import { useEffect } from 'react';
+import ResyncBase from 'resyncbase';
 
 export const RenderSection = ({
   section,
@@ -17,6 +19,27 @@ export const RenderSection = ({
   contentItem?: ContentViewItem;
   dataItem?: Record<string, any>;
 }) => {
+  useEffect(() => {
+    if (section?.events && contentItem?.content?.id) {
+      if (section.events?.action === 'view') {
+        ResyncBase.logContentEvent({
+          contentViewId: contentItem?.content?.id,
+          itemId: section?.itemId,
+          logId: section.events?.logId || '',
+          action: 'view',
+          type: 'IMPRESSION',
+        });
+        if (contentItem?.logAnalytics) {
+          contentItem.logAnalytics(section.events?.logId || '', {
+            itemId: section?.itemId,
+            ...section.events,
+          });
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (!section || !contentItem) return null;
 
   const sectionData = section?.data as SectionProperty;

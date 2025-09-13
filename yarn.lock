@@ -11633,7 +11633,6 @@ __metadata:
     react-native-builder-bob: ^0.40.13
     react-native-monorepo-config: ^0.1.9
     react-native-web: ~0.20.0
-    resyncbase: "github:ifeoluwak/resyncbase-js"
   languageName: unknown
   linkType: soft
 
@@ -11670,14 +11669,13 @@ __metadata:
   peerDependencies:
     react: "*"
     react-native: "*"
-    resyncbase: "*"
   languageName: unknown
   linkType: soft
 
 "resyncbase@github:ifeoluwak/resyncbase-js":
   version: 1.0.0
-  resolution: "resyncbase@https://github.com/ifeoluwak/resyncbase-js.git#commit=887265be3ff12c6c0d618571b69efd0fff0eb15e"
-  checksum: 725c5eeadf4fb940610ea25f0043c8cd94de1d66e4ec2e216304d81b7dd929fe0ecf704bc824d00a64a92669e73943b4a55cfde286378feb27aa278464e61a1c
+  resolution: "resyncbase@https://github.com/ifeoluwak/resyncbase-js.git#commit=4a2fc1035d5f432611310849c6868ab069c3cd8e"
+  checksum: d0260b36c664df1c70e5d044153221ffdf7c01b86d89324eb4e281e9a6f004d7b437f11a2274b62c81d52f3959dadb7702a256dafb06d60c6945a2a71f6ae437
   languageName: node
   linkType: hard
 

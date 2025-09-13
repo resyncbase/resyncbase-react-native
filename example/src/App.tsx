@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, StyleSheet, SafeAreaView } from 'react-native';
-import { ResyncBaseContentView } from 'resyncbase-react-native';
-import { ResyncBaseInit } from 'resyncbase';
+import ResyncBase, { ResyncBaseContentView } from 'resyncbase-react-native';
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
@@ -10,14 +9,14 @@ export default function App() {
   };
 
   useEffect(() => {
-    ResyncBaseInit({
+    ResyncBase.init({
       key: 'your-api-key',
       appId: 7,
       ttl: 60 * 60 * 1000,
-      callback: async (data) => {
+      callback: async (_data: any) => {
         setLoaded(true);
       },
-      storage: null, // or Window.localStorage
+      storage: undefined, // or Window.localStorage
     });
     // console.log('ResyncBase initialized with result:', gh);
   }, []);
