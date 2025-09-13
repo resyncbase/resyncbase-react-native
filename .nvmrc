@@ -1,7 +1,0 @@
-v20.19.0
-
-registry=https://registry.yarnpkg.com/
-
-@ifeoluwak:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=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
-always-auth=true
