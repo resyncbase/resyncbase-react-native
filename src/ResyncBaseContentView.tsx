@@ -13,6 +13,7 @@ import type {
   ContentView,
   NavigationRegistry,
   FunctionRegistry,
+  LogAnalytics,
 } from './types';
 import { ResyncBase } from 'resyncbase';
 import { renderList } from './ContentView/list';
@@ -36,6 +37,7 @@ interface ResyncBaseContentViewProps {
   // Enhanced props for dynamic function handling
   functionRegistry?: FunctionRegistry;
   navigationRegistry?: NavigationRegistry;
+  logAnalytics?: LogAnalytics;
 }
 
 export const ResyncBaseContentView = ({
@@ -49,6 +51,7 @@ export const ResyncBaseContentView = ({
   emptyComponent,
   functionRegistry,
   navigationRegistry,
+  logAnalytics,
 }: ResyncBaseContentViewProps) => {
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState<ContentView | null>(null);
@@ -64,9 +67,11 @@ export const ResyncBaseContentView = ({
         const theContent = content_.find(
           (item: any) => item.name === contentViewName
         );
-        setContent(theContent || null);
-        if (theContent?.contents) {
-          setContentItems(theContent.contents);
+        if (theContent) {
+          setContent(theContent);
+          if (theContent?.contents) {
+            setContentItems(theContent.contents);
+          }
         }
       }
     }
@@ -138,7 +143,8 @@ export const ResyncBaseContentView = ({
                 item,
                 getChildren,
                 functionRegistry,
-                navigationRegistry
+                navigationRegistry,
+                logAnalytics
               )}
             </Fragment>
           );
@@ -151,6 +157,7 @@ export const ResyncBaseContentView = ({
                 getChildren={getChildren}
                 functionRegistry={functionRegistry}
                 navigationRegistry={navigationRegistry}
+                logAnalytics={logAnalytics}
               />
             </Fragment>
           );
@@ -162,7 +169,8 @@ export const ResyncBaseContentView = ({
                 item,
                 getChildren,
                 functionRegistry,
-                navigationRegistry
+                navigationRegistry,
+                logAnalytics
               )}
             </Fragment>
           );

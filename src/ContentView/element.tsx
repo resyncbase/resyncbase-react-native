@@ -2,6 +2,7 @@ import { Text, TouchableOpacity, Image } from 'react-native';
 import type {
   ContentItem,
   FunctionRegistry,
+  LogAnalytics,
   NavigationRegistry,
 } from '../types';
 import { getElementContent, getElementImageUrl } from '../utils';
@@ -18,7 +19,8 @@ export const renderElement = (
   element: ContentItem,
   dataItem?: Record<string, any>,
   functionRegistry?: FunctionRegistry,
-  navigationRegistry?: NavigationRegistry
+  navigationRegistry?: NavigationRegistry,
+  logAnalytics?: LogAnalytics
 ) => {
   if (!element.isVisible) return null;
 

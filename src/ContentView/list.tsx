@@ -4,6 +4,7 @@ import type {
   FunctionRegistry,
   NavigationRegistry,
   ListProperty,
+  LogAnalytics,
 } from '../types';
 import { renderSection } from './section';
 import { onClick } from '../utils/onClick';
@@ -14,7 +15,8 @@ export const renderList = (
   list: ContentItem,
   getChildren: (parentItemId: string) => ContentItem[],
   functionRegistry?: FunctionRegistry,
-  navigationRegistry?: NavigationRegistry
+  navigationRegistry?: NavigationRegistry,
+  logAnalytics?: LogAnalytics
 ) => {
   const listData = list.data as ListProperty;
   const hasData = listData.data && listData.data.length > 0;

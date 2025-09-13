@@ -7,6 +7,7 @@ import type {
   NavigationRegistry,
   FunctionRegistry,
   FormProperty,
+  LogAnalytics,
 } from '../types';
 import { FormRenderer } from './FormRenderer';
 import { Formik } from 'formik';
@@ -167,6 +168,7 @@ interface ContentFormRendererProps {
   getChildren: (parentItemId: string) => ContentItem[];
   functionRegistry?: FunctionRegistry;
   navigationRegistry?: NavigationRegistry;
+  logAnalytics?: LogAnalytics;
 }
 
 export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
@@ -174,6 +176,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   getChildren,
   functionRegistry,
   navigationRegistry,
+  logAnalytics,
 }) => {
   const formData = form.data as FormProperty;
 

@@ -1,3 +1,23 @@
+export type ContentEventDto = {
+  type: 'IMPRESSION' | 'CONVERSION';
+  action: 'view' | 'click';
+  metadata?: Record<string, unknown>;
+  logId?: string;
+};
+
+export type ContentEvent = {
+  id?: number;
+  itemId?: string;
+  contentView?: {
+    id?: number;
+  };
+  logId?: string;
+  metadata?: Record<string, unknown>;
+  action: 'view' | 'click';
+  type: 'IMPRESSION' | 'CONVERSION';
+  createdAt?: Date;
+};
+
 export enum ContentViewStatus {
   DRAFT = 'draft',
   PUBLISHED = 'published',
@@ -56,14 +76,17 @@ export type ContentElementStyles = {
   textAlign?: 'left' | 'center' | 'right' | 'justify';
   color?: string;
   textTransform?: string;
+  lineHeight?: number;
   backgroundColor?: string;
   padding?: number;
   margin?: number;
+  marginBottom?: number;
   borderRadius?: number;
   borderWidth?: number;
   borderColor?: string;
   width?: number | string;
   height?: number | string;
+  maxWidth?: number | string;
   position?: string;
   boxShadow?: string;
   boxShadowColor?: string;
@@ -76,6 +99,7 @@ export type ContentElementStyles = {
   flexBasis?: number;
   flexDirection?: string;
   flexWrap?: string;
+  gap?: number;
   opacity?: number;
   objectFit?: 'cover' | 'contain' | 'stretch' | 'repeat' | 'center';
   resizeMode?: 'cover' | 'contain' | 'fill' | 'scale-down' | 'none';
@@ -123,6 +147,7 @@ export type ElementProperty = {
   properties: ContentElementProperties;
   clickAction?: ClickAction;
   customProps?: Record<string, any>;
+  backgroundImage?: string;
 };
 export type SectionProperty = {
   styles: ContainerStyles;
@@ -246,6 +271,7 @@ export type ContentItem = {
   parentItemId: string | null; // Frontend uses string parent IDs
   order: number;
   data: ElementProperty | SectionProperty | ListProperty | FormProperty;
+  events?: ContentEvent;
   contentViewId: number;
   isVisible: boolean;
   isScrollable: boolean;
@@ -254,8 +280,14 @@ export type ContentItem = {
 export type FunctionRegistry = {
   [functionName: string]: (...args: any[]) => void;
 };
+
 export type NavigationRegistry = {
-  navigate: (routeName: string, params?: any) => void;
-  push: (routeName: string, params?: any) => void;
+  navigate: (routeName: string, params?: Record<string, any>) => void;
+  push: (routeName: string, params?: Record<string, any>) => void;
   goBack: () => void;
 };
+
+export type LogAnalytics = (
+  logId: string,
+  event: Partial<ContentEvent>
+) => void;

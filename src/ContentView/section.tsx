@@ -3,6 +3,7 @@ import { ImageBackground, Pressable, ScrollView, View } from 'react-native';
 import type {
   ContentItem,
   FunctionRegistry,
+  LogAnalytics,
   NavigationRegistry,
   SectionProperty,
 } from '../types';
@@ -16,7 +17,8 @@ export const renderSection = (
   getChildren: (parentItemId: string) => ContentItem[],
   functionRegistry?: FunctionRegistry,
   navigationRegistry?: NavigationRegistry,
-  dataItem?: Record<string, any>
+  dataItem?: Record<string, any>,
+  logAnalytics?: LogAnalytics
 ) => {
   const sectionData = section.data as SectionProperty;
 
@@ -45,7 +47,8 @@ export const renderSection = (
             child,
             dataItem || {},
             functionRegistry,
-            navigationRegistry
+            navigationRegistry,
+            logAnalytics
           )}
         </Fragment>
       ))}
