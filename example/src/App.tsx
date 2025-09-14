@@ -36,7 +36,7 @@ export default function App() {
         {/* <View style={{ backgroundColor: 'brown', }}> */}
         {loaded && (
           <ResyncBaseContentView
-            contentViewName="EddieView"
+            contentViewName="HomeWelcomeCard"
             functionRegistry={{
               handleSectionClick: handleSectionClicked,
             }}

@@ -26,7 +26,6 @@ import { contentModel, type ContentViewItem } from './store/contentModel';
 
 interface ResyncBaseContentViewProps {
   contentViewName: string;
-  onElementPress?: (element: any, type: string, action?: any) => void;
   onError?: (error: any) => void;
   onLoad?: (data: any) => void;
   style?: StyleProp<ViewStyle>;
@@ -41,7 +40,6 @@ interface ResyncBaseContentViewProps {
 
 export const ResyncBaseContentView = ({
   contentViewName,
-  onElementPress: _onElementPress,
   onError: _onError,
   onLoad: _onLoad,
   style,
