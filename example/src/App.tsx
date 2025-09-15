@@ -11,7 +11,7 @@ export default function App() {
   useEffect(() => {
     ResyncBase.init({
       key: 'your-api-key',
-      appId: 7,
+      appId: 8,
       ttl: 60 * 60 * 1000,
       callback: async (_data: any) => {
         setLoaded(true);
@@ -36,7 +36,7 @@ export default function App() {
         {/* <View style={{ backgroundColor: 'brown', }}> */}
         {loaded && (
           <ResyncBaseContentView
-            contentViewName="HomeWelcomeCard"
+            contentViewName="Dummy2"
             functionRegistry={{
               handleSectionClick: handleSectionClicked,
             }}
@@ -51,9 +51,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     // backgroundColor: 'orange',
-    alignItems: 'center',
+    // alignItems: 'center',
     // justifyContent: 'center',
-    padding: 16,
-    gap: 10,
+    // padding: 16,
+    // gap: 10,
   },
 });

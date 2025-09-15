@@ -184,20 +184,17 @@ export const getImageWidthAndHeight = (
   styles: Record<string, any>,
   customStyles: Record<string, any>
 ) => {
-  let height,
-    width = 0;
-  // if height but not width, set width to height;
-  if (styles.height && !styles.width) {
-    width = styles.height;
-  }
-  if (customStyles.height && !customStyles.width) {
-    width = customStyles.height;
-  }
-  if (styles.width && !styles.height) {
-    height = styles.width;
-  }
-  if (customStyles.width && !customStyles.height) {
-    height = customStyles.width;
-  }
-  return { width, height };
+  return {};
+  // return {
+  //   width:
+  //     styles.width ||
+  //     customStyles.width ||
+  //     styles.height ||
+  //     customStyles.height,
+  //   height:
+  //     styles.height ||
+  //     customStyles.height ||
+  //     styles.width ||
+  //     customStyles.width,
+  // };
 };

@@ -240,7 +240,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
     items.forEach((item) => {
       if (item.type === 'section') {
         // Get children of section and recursively process them
-        const sectionChildren = getChildren(item.itemId);
+        const sectionChildren = getChildren(item.itemId, contentItem?.content);
         allElements.push(...getAllFormElements(sectionChildren));
       } else if (
         ['input', 'select', 'checkbox', 'radio', 'textarea'].includes(

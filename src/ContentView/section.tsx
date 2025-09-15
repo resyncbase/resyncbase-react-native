@@ -65,11 +65,19 @@ export const RenderSection = ({
     <>
       {children.map((child) => (
         <Fragment key={child.itemId}>
-          <RenderElement
-            element={child}
-            dataItem={dataItem || {}}
-            contentItem={contentItem}
-          />
+          {child.type === 'section' ? (
+            <RenderSection
+              section={child}
+              contentItem={contentItem}
+              dataItem={dataItem || {}}
+            />
+          ) : (
+            <RenderElement
+              element={child}
+              contentItem={contentItem}
+              dataItem={dataItem || {}}
+            />
+          )}
         </Fragment>
       ))}
     </>
@@ -93,6 +101,7 @@ export const RenderSection = ({
             getViewStyles(sectionData?.customStyles || {}),
             {
               backgroundColor: 'transparent', // Ensure background is transparent when using ImageBackground
+              // flex: 1,
             },
           ]}
           {...section.data.customProps}
@@ -123,10 +132,26 @@ export const RenderSection = ({
     );
   }
 
+  if (sectionData.clickAction) {
+    return (
+      <Pressable
+        onPress={() => handleClick()}
+        key={section.itemId}
+        style={[
+          getLayoutStyles(sectionData.styles),
+          getLayoutStyles(sectionData?.customStyles || {}),
+          getViewStyles(sectionData.styles),
+          getViewStyles(sectionData?.customStyles || {}),
+        ]}
+      >
+        {renderChildren()}
+      </Pressable>
+    );
+  }
+
   // Non-scrollable section
   return (
-    <Pressable
-      onPress={() => handleClick()}
+    <View
       key={section.itemId}
       style={[
         getLayoutStyles(sectionData.styles),
@@ -137,6 +162,6 @@ export const RenderSection = ({
       {...section.data.customProps}
     >
       {renderChildren()}
-    </Pressable>
+    </View>
   );
 };

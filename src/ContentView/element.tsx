@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, Image } from 'react-native';
-import type { ContentItem } from '../types';
+import type { ContentItem, ElementProperty } from '../types';
 import { getElementContent, getElementImageUrl } from '../utils';
 import { onClick } from '../utils/onClick';
 import { FormRenderer } from '../FormElements';
@@ -23,7 +23,7 @@ export const RenderElement = ({
   if (!element || !contentItem) return null;
   if (!element.isVisible) return null;
 
-  const elementData = element.data as any;
+  const elementData = element.data as ElementProperty;
   const elementContent = getElementContent(element, dataItem || {});
 
   const handleClick = () => {
@@ -85,23 +85,41 @@ export const RenderElement = ({
     case 'image':
       const imageUrl = getElementImageUrl(element, dataItem || {});
 
+      if (elementData.clickAction) {
+        return (
+          <TouchableOpacity key={element.itemId} onPress={handleClick}>
+            <Image
+              source={{ uri: imageUrl }}
+              style={[
+                getLayoutStyles(elementData.styles),
+                getLayoutStyles(elementData?.customStyles || {}),
+                getViewStyles(elementData.styles),
+                getViewStyles(elementData?.customStyles || {}),
+                getImageWidthAndHeight(
+                  elementData.styles,
+                  elementData?.customStyles || {}
+                ),
+              ]}
+              {...elementData.customProps}
+            />
+          </TouchableOpacity>
+        );
+      }
       return (
-        <TouchableOpacity key={element.itemId} onPress={handleClick}>
-          <Image
-            source={{ uri: imageUrl }}
-            style={[
-              getImageWidthAndHeight(
-                elementData.styles,
-                elementData?.customStyles || {}
-              ),
-              getLayoutStyles(elementData.styles),
-              getLayoutStyles(elementData?.customStyles || {}),
-              getViewStyles(elementData.styles),
-              getViewStyles(elementData?.customStyles || {}),
-            ]}
-            {...elementData.customProps}
-          />
-        </TouchableOpacity>
+        <Image
+          source={{ uri: imageUrl }}
+          style={[
+            getLayoutStyles(elementData.styles),
+            getLayoutStyles(elementData?.customStyles || {}),
+            getViewStyles(elementData.styles),
+            getViewStyles(elementData?.customStyles || {}),
+            getImageWidthAndHeight(
+              elementData.styles,
+              elementData?.customStyles || {}
+            ),
+          ]}
+          {...elementData.customProps}
+        />
       );
 
     // Form elements
@@ -116,6 +134,7 @@ export const RenderElement = ({
           value=""
           onChange={() => {}}
           onSubmit={() => {}}
+          contentItem={contentItem}
         />
       );
 
