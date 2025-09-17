@@ -9,15 +9,31 @@ import { type ContentViewItem } from '../store/contentModel';
 import { getChildren } from '../utils';
 import { useEffect } from 'react';
 import ResyncBase from 'resyncbase';
+import { FormRenderer } from '../FormElements';
 
 export const RenderSection = ({
   section,
   contentItem,
   dataItem,
+  formValues,
+  formHandlers,
+  formState,
 }: {
   section?: ContentItem;
   contentItem?: ContentViewItem;
   dataItem?: Record<string, any>;
+  formValues?: Record<string, any>;
+  formHandlers?: {
+    handleChange: (field: string) => (value: any) => void;
+    handleBlur: (field: string) => () => void;
+    handleSubmit: () => void;
+    setFieldTouched: (field: string) => void;
+  };
+  formState?: {
+    errors: Record<string, any>;
+    touched: Record<string, any>;
+    isSubmitting: boolean;
+  };
 }) => {
   useEffect(() => {
     if (section?.events && contentItem?.content?.id) {
@@ -27,7 +43,7 @@ export const RenderSection = ({
           itemId: section?.itemId,
           logId: section.events?.logId || '',
           action: 'view',
-          type: 'IMPRESSION',
+          type: section.events?.type || 'IMPRESSION',
         });
         if (contentItem?.logAnalytics) {
           contentItem.logAnalytics(section.events?.logId || '', {
@@ -45,6 +61,13 @@ export const RenderSection = ({
   const sectionData = section?.data as SectionProperty;
 
   const handleClick = (itemData?: Record<string, any>) => {
+    if (contentItem?.logAnalytics && section.events?.action === 'click') {
+      contentItem.logAnalytics(section.events?.logId || '', {
+        itemId: section?.itemId,
+        ...section.events,
+        metadata: itemData || dataItem,
+      });
+    }
     onClick({
       clickAction: sectionData?.clickAction || null,
       functionRegistry: contentItem?.functionRegistry,
@@ -70,6 +93,30 @@ export const RenderSection = ({
               section={child}
               contentItem={contentItem}
               dataItem={dataItem || {}}
+            />
+          ) : [
+              'input',
+              'select',
+              'checkbox',
+              'radio',
+              'textarea',
+              'button',
+            ].includes(child.elementType as string) ? (
+            // Render form element with form state
+            <FormRenderer
+              key={child.itemId}
+              element={child as any}
+              value={formValues?.[child.name]}
+              onChange={formHandlers?.handleChange(child.name) || (() => {})}
+              onBlur={() =>
+                formHandlers?.setFieldTouched(child.name) || (() => {})
+              }
+              onSubmit={formHandlers?.handleSubmit || (() => {})}
+              error={formState?.errors[child.name] as string}
+              touched={formState?.touched[child.name] as boolean | undefined}
+              disabled={formState?.isSubmitting}
+              loading={formState?.isSubmitting}
+              contentItem={contentItem}
             />
           ) : (
             <RenderElement

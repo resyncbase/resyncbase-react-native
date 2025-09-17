@@ -6,6 +6,8 @@ import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
 import { Fragment } from 'react/jsx-runtime';
 import { type ContentViewItem } from '../store/contentModel';
 import { getChildren } from '../utils';
+import ResyncBase from 'resyncbase-react-native';
+import { useEffect } from 'react';
 
 export const RenderList = ({
   list,
@@ -14,6 +16,21 @@ export const RenderList = ({
   list: ContentItem;
   contentItem?: ContentViewItem;
 }) => {
+  useEffect(() => {
+    if (list?.events && contentItem?.content?.id) {
+      if (list.events?.action === 'view') {
+        ResyncBase.logContentEvent({
+          contentViewId: contentItem?.content?.id,
+          itemId: list?.itemId,
+          logId: list.events?.logId || '',
+          action: 'view',
+          type: list.events?.type || 'IMPRESSION',
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (!list || !contentItem) return null;
   const listData = list.data as ListProperty;
   const hasData = listData.data && listData.data.length > 0;
@@ -24,6 +41,13 @@ export const RenderList = ({
 
   const handleClick = (dataItem: Record<string, any>) => {
     const listDataWithClick = listData as any;
+    if (contentItem?.logAnalytics && list.events?.action === 'click') {
+      contentItem.logAnalytics(list.events?.logId || '', {
+        itemId: list?.itemId,
+        ...list.events,
+        metadata: dataItem,
+      });
+    }
     onClick({
       clickAction: listDataWithClick?.clickAction || null,
       functionRegistry: contentItem?.functionRegistry,

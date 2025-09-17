@@ -10,6 +10,8 @@ import {
   getViewStyles,
 } from '../utils/styleKeys';
 import type { ContentViewItem } from '../store/contentModel';
+import ResyncBase from 'resyncbase-react-native';
+import { useEffect } from 'react';
 
 export const RenderElement = ({
   element,
@@ -20,6 +22,21 @@ export const RenderElement = ({
   dataItem?: Record<string, any>;
   contentItem?: ContentViewItem;
 }) => {
+  useEffect(() => {
+    if (element?.events && contentItem?.content?.id) {
+      if (element.events?.action === 'view') {
+        ResyncBase.logContentEvent({
+          contentViewId: contentItem?.content?.id,
+          itemId: element?.itemId,
+          logId: element.events?.logId || '',
+          action: 'view',
+          type: element.events?.type || 'IMPRESSION',
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (!element || !contentItem) return null;
   if (!element.isVisible) return null;
 
@@ -27,6 +44,13 @@ export const RenderElement = ({
   const elementContent = getElementContent(element, dataItem || {});
 
   const handleClick = () => {
+    if (contentItem?.logAnalytics && element.events?.action === 'click') {
+      contentItem.logAnalytics(element.events?.logId || '', {
+        itemId: element?.itemId,
+        ...element.events,
+        metadata: dataItem,
+      });
+    }
     onClick({
       clickAction: elementData?.clickAction || null,
       functionRegistry: contentItem?.functionRegistry,

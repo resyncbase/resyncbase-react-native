@@ -1,5 +1,5 @@
 import { Linking, Share } from 'react-native';
-import type { NavigationRegistry } from '../types';
+import type { FunctionRegistry, NavigationRegistry } from '../types';
 
 const onNavigationHandle = (
   navigation: { routeName?: string; params?: any; type?: string },
@@ -54,7 +54,7 @@ export const onClick = ({
       title?: string;
     };
   } | null;
-  functionRegistry?: { [functionName: string]: (...args: any[]) => void };
+  functionRegistry?: FunctionRegistry;
   navigationRegistry?: NavigationRegistry;
   dataItem?: Record<string, any>;
 }) => {

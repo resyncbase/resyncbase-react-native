@@ -1,167 +1,17 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useMemo } from 'react';
-import { View, Linking, Alert, ImageBackground } from 'react-native';
+import React, { useMemo, useEffect } from 'react';
+import { View, Linking, Alert } from 'react-native';
 import * as Yup from 'yup';
 import type { ContentItem, FormProperty } from '../types';
 import { FormRenderer } from './FormRenderer';
 import { Formik } from 'formik';
 import { getLayoutStyles, getViewStyles } from '../utils/styleKeys';
-import { Pressable, ScrollView } from 'react-native';
-import { Fragment } from 'react/jsx-runtime';
-import { onClick } from '../utils/onClick';
-import type { SectionProperty } from '../types';
+import { ScrollView } from 'react-native';
 import { RenderElement } from '../ContentView/element';
 import type { ContentViewItem } from '../store/contentModel';
 import { getChildren } from '../utils';
-
-// Specialized section renderer for forms that can handle form elements with form state
-const RenderFormSection = ({
-  section,
-  formValues,
-  formHandlers,
-  formState,
-  contentItem,
-}: {
-  section: ContentItem;
-  contentItem: ContentViewItem;
-  formValues: Record<string, any>;
-  formHandlers: {
-    handleChange: (field: string) => (value: any) => void;
-    handleBlur: (field: string) => () => void;
-    handleSubmit: () => void;
-    setFieldTouched: (field: string) => void;
-  };
-  formState: {
-    errors: Record<string, any>;
-    touched: Record<string, any>;
-    isSubmitting: boolean;
-  };
-}) => {
-  const sectionData = section.data as SectionProperty;
-
-  const handleClick = () => {
-    onClick({
-      clickAction: sectionData?.clickAction || null,
-      functionRegistry: contentItem?.functionRegistry,
-      navigationRegistry: contentItem?.navigationRegistry,
-    });
-  };
-
-  // Get child elements of this section
-  const children = getChildren(section.itemId, contentItem?.content);
-
-  // Check if section is scrollable
-  const isScrollable = section.isScrollable;
-  const scrollOptions = sectionData.scrollOptions || { scrollType: 'vertical' };
-  const backgroundImage = sectionData.backgroundImage;
-
-  // Render children with form state
-  const renderChildren = () => (
-    <>
-      {children.map((child) => (
-        <Fragment key={child.itemId}>
-          {child.type === 'section' ? (
-            // Recursively render nested sections
-            <RenderFormSection
-              section={child}
-              formValues={formValues}
-              formHandlers={formHandlers}
-              formState={formState}
-              contentItem={contentItem}
-            />
-          ) : [
-              'input',
-              'select',
-              'checkbox',
-              'radio',
-              'textarea',
-              'button',
-            ].includes(child.elementType as string) ? (
-            // Render form element with form state
-            <FormRenderer
-              key={child.itemId}
-              element={child as any}
-              value={formValues[child.name]}
-              onChange={formHandlers.handleChange(child.name)}
-              onBlur={() => formHandlers.setFieldTouched(child.name)}
-              onSubmit={formHandlers.handleSubmit}
-              error={formState.errors[child.name] as string}
-              touched={formState.touched[child.name] as boolean | undefined}
-              disabled={formState.isSubmitting}
-              loading={formState.isSubmitting}
-              contentItem={contentItem}
-            />
-          ) : (
-            <RenderElement
-              element={child}
-              dataItem={undefined}
-              contentItem={contentItem}
-            />
-          )}
-        </Fragment>
-      ))}
-    </>
-  );
-
-  if (backgroundImage) {
-    return (
-      <ImageBackground
-        source={{ uri: backgroundImage }}
-        style={[
-          {
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-          },
-          getLayoutStyles(sectionData.styles),
-          getLayoutStyles(sectionData?.customStyles || {}),
-          getViewStyles(sectionData.styles),
-          getViewStyles(sectionData?.customStyles || {}),
-        ]}
-        {...section.data.customProps}
-      >
-        {renderChildren()}
-      </ImageBackground>
-    );
-  }
-
-  // If scrollable, wrap in ScrollView
-  if (isScrollable) {
-    return (
-      <ScrollView
-        horizontal={scrollOptions.scrollType === 'horizontal'}
-        showsHorizontalScrollIndicator={false}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          getLayoutStyles(sectionData.styles),
-          getLayoutStyles(sectionData?.customStyles || {}),
-          getViewStyles(sectionData.styles),
-          getViewStyles(sectionData?.customStyles || {}),
-        ]}
-        {...section.data.customProps}
-      >
-        {renderChildren()}
-      </ScrollView>
-    );
-  }
-
-  // Non-scrollable section
-  return (
-    <Pressable
-      onPress={handleClick}
-      key={section.itemId}
-      style={[
-        getLayoutStyles(sectionData.styles),
-        getLayoutStyles(sectionData?.customStyles || {}),
-        getViewStyles(sectionData.styles),
-        getViewStyles(sectionData?.customStyles || {}),
-      ]}
-      {...section.data.customProps}
-    >
-      {renderChildren()}
-    </Pressable>
-  );
-};
+import ResyncBase from 'resyncbase-react-native';
+import { RenderSection } from '../ContentView/section';
 
 interface ContentFormRendererProps {
   form: ContentItem;
@@ -173,6 +23,21 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   contentItem,
 }) => {
   const formData = form.data as FormProperty;
+
+  useEffect(() => {
+    if (form?.events && contentItem?.content?.id) {
+      if (form.events?.action === 'view') {
+        ResyncBase.logContentEvent({
+          contentViewId: contentItem?.content?.id,
+          itemId: form?.itemId,
+          logId: form.events?.logId || '',
+          action: 'view',
+          type: form.events?.type || 'IMPRESSION',
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Helper function to render form content items (sections or form elements)
   const renderFormContentItem = (
@@ -193,7 +58,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
     if (element.type === 'section') {
       // Render section with form state using specialized form section renderer
       return (
-        <RenderFormSection
+        <RenderSection
           section={element}
           formValues={formValues}
           formHandlers={formHandlers}
@@ -202,7 +67,7 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         />
       );
     } else {
-      if (['text', 'image', ''].includes(element.elementType as string)) {
+      if (['text', 'image', 'button'].includes(element.elementType as string)) {
         return (
           <RenderElement
             element={element}
@@ -216,12 +81,12 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         <FormRenderer
           key={element.itemId}
           element={element as any}
-          value={formValues[element.name]}
-          onChange={formHandlers.handleChange(element.name)}
+          value={formValues?.[element?.name]}
+          onChange={formHandlers?.handleChange(element.name)}
           onBlur={() => formHandlers.setFieldTouched(element.name)}
           onSubmit={formHandlers.handleSubmit}
-          error={formState.errors[element.name] as string}
-          touched={formState.touched[element.name] as boolean | undefined}
+          error={formState?.errors?.[element.name] as string}
+          touched={formState?.touched?.[element.name] as boolean | undefined}
           disabled={formState.isSubmitting}
           loading={formState.isSubmitting}
           contentItem={contentItem}

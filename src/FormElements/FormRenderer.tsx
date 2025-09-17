@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { type ContentItem } from '../types';
 import { FormInput } from './FormInput';
 import { FormSelect } from './FormSelect';
@@ -12,6 +12,7 @@ import {
   getViewStyles,
 } from '../utils/styleKeys';
 import type { ContentViewItem } from '../store/contentModel';
+import ResyncBase from 'resyncbase-react-native';
 
 interface FormRendererProps {
   element: ContentItem;
@@ -39,6 +40,21 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
   loading,
 }) => {
   const type = element.elementType;
+
+  useEffect(() => {
+    if (element?.events && contentItem?.content?.id) {
+      if (element.events?.action === 'view') {
+        ResyncBase.logContentEvent({
+          contentViewId: contentItem?.content?.id,
+          itemId: element?.itemId,
+          logId: element.events?.logId || '',
+          action: 'view',
+          type: element.events?.type || 'IMPRESSION',
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   switch (type) {
     case 'input':
