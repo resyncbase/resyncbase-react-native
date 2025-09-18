@@ -31,6 +31,7 @@ export type ElementType =
   | 'select'
   | 'checkbox'
   | 'radio'
+  | 'submit'
   | 'textarea';
 export type ContentType = 'section' | 'list' | 'form' | 'element';
 

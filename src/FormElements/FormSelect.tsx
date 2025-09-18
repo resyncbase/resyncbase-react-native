@@ -7,6 +7,7 @@ import {
   FlatList,
   StyleSheet,
   type ViewStyle,
+  Image,
 } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
 import type { ContentViewItem } from '../store/contentModel';
@@ -61,21 +62,27 @@ export const FormSelect: React.FC<FormSelectProps> = ({
           properties.styles.width || properties?.customStyles?.width || '100%',
       }}
     >
-      {/* {label && <Text style={[properties.labelStyle]}>{label}</Text>} */}
+      {label && <Text style={[properties.labelStyle]}>{label}</Text>}
 
       <TouchableOpacity
         style={[
           formStyles.select,
           properties.styles as ViewStyle,
           properties.customStyles as ViewStyle,
-          { width: '100%' },
         ]}
         onPress={openModal}
         disabled={disabled}
       >
         <Text style={[properties.labelStyle]}>{displayValue}</Text>
-        {/* add a down arrow */}
-        <Text style={formStyles.arrow}>▼</Text>
+        <Image
+          source={require('../assets/arrow-down.png')}
+          style={{
+            width: 14,
+            height: 14,
+            tintColor:
+              properties?.labelStyle?.color || properties?.customStyles?.color,
+          }}
+        />
       </TouchableOpacity>
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
@@ -138,7 +145,7 @@ const formStyles = StyleSheet.create({
   },
   select: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: '#ccc',
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
@@ -152,15 +159,16 @@ const formStyles = StyleSheet.create({
     fontSize: 16,
   },
   arrow: {
-    fontSize: 10,
+    fontSize: 16,
     color: '#666',
+    transform: [{ scale: 1 }, { rotate: '180deg' }],
   },
   disabled: {
     opacity: 0.5,
   },
   errorText: {
     color: '#ff0000',
-    fontSize: 14,
+    fontSize: 12,
     marginTop: 4,
   },
   modalOverlay: {

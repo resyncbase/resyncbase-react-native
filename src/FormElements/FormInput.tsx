@@ -57,13 +57,13 @@ export const FormInput: React.FC<FormInputProps> = ({
     }
   };
 
-  return (
+  return data.label ? (
     <View
       style={{
         width: data.styles.width || data?.customStyles?.width || '100%',
       }}
     >
-      {data.label && <Text style={[data.labelStyle]}>{data.label}</Text>}
+      <Text style={[data.labelStyle]}>{data.label}</Text>
 
       <TextInput
         style={[
@@ -89,6 +89,30 @@ export const FormInput: React.FC<FormInputProps> = ({
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
     </View>
+  ) : (
+    <>
+      <TextInput
+        style={[
+          getViewStyles(data.styles),
+          getViewStyles(data.customStyles || {}),
+          getLayoutStyles(data.styles),
+          getLayoutStyles(data.customStyles || {}),
+        ]}
+        value={value}
+        onChangeText={onChange}
+        onBlur={onBlur}
+        placeholder={data.placeholder}
+        secureTextEntry={data.secureTextEntry}
+        keyboardType={getKeyboardType()}
+        autoCapitalize={getAutoCapitalize()}
+        autoCorrect={data.inputMode !== 'email'}
+        editable={!disabled}
+        maxLength={data.maxLength}
+        multiline={false}
+        {...data?.customProps}
+      />
+      {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
+    </>
   );
 };
 
@@ -106,14 +130,14 @@ const formStyles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: '#ccc',
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
   },
   errorText: {
     color: '#ff0000',
-    fontSize: 14,
+    fontSize: 12,
     marginTop: 4,
   },
 });

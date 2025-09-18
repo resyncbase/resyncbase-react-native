@@ -31,7 +31,7 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
   const minLength = properties.minLength;
   const maxLength = properties.maxLength;
 
-  return (
+  return properties.label ? (
     <View
       style={{
         width:
@@ -69,6 +69,34 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
     </View>
+  ) : (
+    <>
+      <TextInput
+        style={[
+          {
+            minHeight: 80,
+          },
+          getViewStyles(properties.styles),
+          getViewStyles(properties?.customStyles || {}),
+          getLayoutStyles(properties.styles),
+          getLayoutStyles(properties?.customStyles || {}),
+          // {width: '50%'}
+        ]}
+        value={value}
+        onChangeText={onChange}
+        onBlur={onBlur}
+        placeholder={properties.placeholder}
+        placeholderTextColor="#999"
+        multiline
+        numberOfLines={rows}
+        textAlignVertical="top"
+        // editable={!disabled}
+        maxLength={maxLength}
+        scrollEnabled={true}
+        {...properties.customProps}
+      />
+      {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
+    </>
   );
 };
 
@@ -94,7 +122,7 @@ const formStyles = StyleSheet.create({
   },
   errorText: {
     color: '#ff0000',
-    fontSize: 14,
+    fontSize: 12,
     marginTop: 4,
   },
   characterCount: {

@@ -126,7 +126,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           contentItem={contentItem}
         />
       );
-    case 'button':
+    case 'submit':
       return (
         <TouchableOpacity
           key={element.itemId}

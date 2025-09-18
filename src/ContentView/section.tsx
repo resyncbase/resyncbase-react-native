@@ -98,9 +98,9 @@ export const RenderSection = ({
               'input',
               'select',
               'checkbox',
+              'submit',
               'radio',
               'textarea',
-              'button',
             ].includes(child.elementType as string) ? (
             // Render form element with form state
             <FormRenderer

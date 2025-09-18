@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import type { ContentItem, FormProperty } from '../types';
 import type { ContentViewItem } from '../store/contentModel';
+import { getTextStyles } from '../utils/styleKeys';
 
 interface FormRadioProps {
   element: ContentItem;
@@ -33,12 +34,67 @@ export const FormRadio: React.FC<FormRadioProps> = ({
     }
   };
 
-  return (
-    <View style={{ width: '100%' }}>
+  return properties.label ? (
+    <View
+      style={{
+        width: properties.styles.width || properties?.customStyles?.width,
+      }}
+    >
       {properties.label && (
         <Text style={[properties.labelStyle]}>{properties.label}</Text>
       )}
-      <View style={{ gap: 3 }}>
+      <View style={{ gap: 8 }}>
+        {(properties.options || [])?.map((option) => (
+          <TouchableOpacity
+            key={option.value}
+            onPress={() => handleSelect(option.value)}
+            disabled={disabled || option.disabled}
+            style={[
+              properties.styles as any,
+              properties.customStyles,
+              (disabled || option.disabled) && formStyles.disabled,
+              { flexDirection: 'row', alignItems: 'center', gap: 6 },
+            ]}
+          >
+            <View
+              style={[
+                // eslint-disable-next-line react-native/no-inline-styles
+                {
+                  borderColor: error ? '#ff0000' : '#ddd',
+                  borderRadius: 10,
+                  borderWidth: 2,
+                  width: 20,
+                  height: 20,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  // backgroundColor: 'gold',
+                },
+              ]}
+            >
+              {value === option.value && (
+                <View
+                  style={[
+                    {
+                      backgroundColor: '#007AFF',
+                      width: 12,
+                      height: 12,
+                      borderRadius: 6,
+                    },
+                  ]}
+                />
+              )}
+            </View>
+
+            <Text style={getTextStyles(properties.styles)}>{option.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
+    </View>
+  ) : (
+    <>
+      <View style={{ gap: 8 }}>
         {(properties.options || [])?.map((option) => (
           <TouchableOpacity
             key={option.value}
@@ -86,7 +142,7 @@ export const FormRadio: React.FC<FormRadioProps> = ({
       </View>
 
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
-    </View>
+    </>
   );
 };
 
@@ -130,7 +186,7 @@ const formStyles = StyleSheet.create({
   },
   errorText: {
     color: '#ff0000',
-    fontSize: 14,
+    fontSize: 12,
     marginTop: 4,
   },
 });

@@ -37,7 +37,11 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
   };
 
   return (
-    <View style={{ width: '100%' }}>
+    <View
+      style={{
+        width: properties.styles.width || properties?.customStyles?.width,
+      }}
+    >
       <TouchableOpacity
         style={[
           properties.styles as any,
@@ -51,7 +55,7 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
           style={[
             // eslint-disable-next-line react-native/no-inline-styles
             {
-              borderColor: error ? '#ff0000' : '#ddd',
+              borderColor: error ? '#ff0000' : '#ccc',
               borderWidth: 2,
               borderRadius: 4,
               backgroundColor: value
@@ -66,7 +70,7 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
           ]}
         >
           {value && (
-            <Text style={[formStyles.checkmark, { color: '#000' }]}>✓</Text>
+            <Text style={[formStyles.checkmark, properties.labelStyle]}>✓</Text>
           )}
         </View>
 
@@ -112,7 +116,7 @@ const formStyles = StyleSheet.create({
   },
   errorText: {
     color: '#ff0000',
-    fontSize: 14,
+    fontSize: 12,
     marginTop: 4,
     marginLeft: 32,
   },
