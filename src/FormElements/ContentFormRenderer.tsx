@@ -123,13 +123,115 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
   // Get all form elements including those nested in sections
   const allFormElements = getAllFormElements(formElements);
 
+  const handleSubmitSuccess = () => {
+    const { navigationRegistry } = contentItem;
+
+    if (formData.submittedSuccessAction) {
+      if (
+        formData.submittedSuccessAction?.type === 'in_app_navigate' &&
+        formData.submittedSuccessAction?.inAppNavigate?.routeName
+      ) {
+        switch (formData.submittedSuccessAction?.inAppNavigate?.type) {
+          case 'navigate':
+            navigationRegistry?.navigate(
+              formData.submittedSuccessAction?.inAppNavigate?.routeName!,
+              formData.submittedSuccessAction?.inAppNavigate?.params
+            );
+            break;
+          case 'push':
+            navigationRegistry?.push(
+              formData.submittedSuccessAction?.inAppNavigate?.routeName!,
+              formData.submittedSuccessAction?.inAppNavigate?.params
+            );
+            break;
+          case 'goBack':
+            navigationRegistry?.goBack();
+            break;
+          default:
+            console.warn(
+              'Unknown navigation type:',
+              formData.submittedSuccessAction?.inAppNavigate?.type
+            );
+        }
+      } else if (formData.submittedSuccessAction?.type === 'out_app_navigate') {
+        Linking.canOpenURL(
+          formData.submittedSuccessAction?.outAppNavigate?.url!
+        ).then((supported) => {
+          if (supported) {
+            Linking.openURL(
+              formData.submittedSuccessAction?.outAppNavigate?.url!
+            );
+          }
+        });
+      } else if (
+        formData.submittedSuccessAction?.type === 'alert' &&
+        formData.submittedSuccessAction?.alertTitle &&
+        formData.submittedSuccessAction?.alertMessage
+      ) {
+        Alert.alert(
+          formData.submittedSuccessAction.alertTitle,
+          formData.submittedSuccessAction.alertMessage
+        );
+      }
+    }
+  };
+
+  const handleSubmitError = () => {
+    const { navigationRegistry } = contentItem;
+    if (formData.submittedErrorAction) {
+      if (formData.submittedErrorAction?.type === 'in_app_navigate') {
+        switch (formData.submittedErrorAction?.inAppNavigate?.type) {
+          case 'navigate':
+            navigationRegistry?.navigate(
+              formData.submittedErrorAction?.inAppNavigate?.routeName!,
+              formData.submittedErrorAction?.inAppNavigate?.params
+            );
+            break;
+          case 'push':
+            navigationRegistry?.push(
+              formData.submittedErrorAction?.inAppNavigate?.routeName!,
+              formData.submittedErrorAction?.inAppNavigate?.params
+            );
+            break;
+          case 'goBack':
+            navigationRegistry?.goBack();
+            break;
+          default:
+            console.warn(
+              'Unknown navigation type:',
+              formData.submittedErrorAction?.inAppNavigate?.type
+            );
+        }
+      } else if (formData.submittedErrorAction?.type === 'out_app_navigate') {
+        Linking.canOpenURL(
+          formData.submittedErrorAction?.outAppNavigate?.url!
+        ).then((supported) => {
+          if (supported) {
+            Linking.openURL(
+              formData.submittedErrorAction?.outAppNavigate?.url!
+            );
+          }
+        });
+      } else if (formData.submittedErrorAction?.type === 'alert') {
+        Alert.alert(
+          formData.submittedErrorAction?.alertTitle!,
+          formData.submittedErrorAction?.alertMessage!
+        );
+      }
+    }
+  };
+
   const onSubmit = async (values: Record<string, any>) => {
-    console.log('values ======xxxxx', values);
-    const { functionRegistry, navigationRegistry } = contentItem;
+    console.log('values ======xxxxx', values, formData.submissionType);
+    const { functionRegistry } = contentItem;
+    if (!contentItem?.content?.id) {
+      console.warn('Content item ID not found');
+      return;
+    }
     if (formData.submissionType === 'function') {
       const funcName = formData.submissionSettings?.functionName;
       if (funcName && functionRegistry?.[funcName]) {
-        functionRegistry?.[funcName](values);
+        await (functionRegistry[funcName](values) as unknown as Promise<void>);
       } else {
         console.warn(`Function "${funcName}" not found in function registry`);
       }
@@ -143,153 +245,31 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
           });
           console.log('response ======xxxxx', response);
           if (response.ok) {
-            if (formData.submittedSuccessAction) {
-              if (
-                formData.submittedSuccessAction?.type === 'in_app_navigate' &&
-                formData.submittedSuccessAction?.inAppNavigate?.routeName
-              ) {
-                switch (formData.submittedSuccessAction?.inAppNavigate?.type) {
-                  case 'navigate':
-                    navigationRegistry?.navigate(
-                      formData.submittedSuccessAction?.inAppNavigate
-                        ?.routeName!,
-                      formData.submittedSuccessAction?.inAppNavigate?.params
-                    );
-                    break;
-                  case 'push':
-                    navigationRegistry?.push(
-                      formData.submittedSuccessAction?.inAppNavigate
-                        ?.routeName!,
-                      formData.submittedSuccessAction?.inAppNavigate?.params
-                    );
-                    break;
-                  case 'goBack':
-                    navigationRegistry?.goBack();
-                    break;
-                  default:
-                    console.warn(
-                      'Unknown navigation type:',
-                      formData.submittedSuccessAction?.inAppNavigate?.type
-                    );
-                }
-              } else if (
-                formData.submittedSuccessAction?.type === 'out_app_navigate'
-              ) {
-                Linking.canOpenURL(
-                  formData.submittedSuccessAction?.outAppNavigate?.url!
-                ).then((supported) => {
-                  if (supported) {
-                    Linking.openURL(
-                      formData.submittedSuccessAction?.outAppNavigate?.url!
-                    );
-                  }
-                });
-              } else if (
-                formData.submittedSuccessAction?.type === 'alert' &&
-                formData.submittedSuccessAction?.alertTitle &&
-                formData.submittedSuccessAction?.alertMessage
-              ) {
-                Alert.alert(
-                  formData.submittedSuccessAction.alertTitle,
-                  formData.submittedSuccessAction.alertMessage
-                );
-              }
-            }
+            handleSubmitSuccess();
           } else {
             console.warn('Error submitting form:', response);
-            if (formData.submittedErrorAction) {
-              if (formData.submittedErrorAction?.type === 'in_app_navigate') {
-                switch (formData.submittedErrorAction?.inAppNavigate?.type) {
-                  case 'navigate':
-                    navigationRegistry?.navigate(
-                      formData.submittedErrorAction?.inAppNavigate?.routeName!,
-                      formData.submittedErrorAction?.inAppNavigate?.params
-                    );
-                    break;
-                  case 'push':
-                    navigationRegistry?.push(
-                      formData.submittedErrorAction?.inAppNavigate?.routeName!,
-                      formData.submittedErrorAction?.inAppNavigate?.params
-                    );
-                    break;
-                  case 'goBack':
-                    navigationRegistry?.goBack();
-                    break;
-                  default:
-                    console.warn(
-                      'Unknown navigation type:',
-                      formData.submittedErrorAction?.inAppNavigate?.type
-                    );
-                }
-              } else if (
-                formData.submittedErrorAction?.type === 'out_app_navigate'
-              ) {
-                Linking.canOpenURL(
-                  formData.submittedErrorAction?.outAppNavigate?.url!
-                ).then((supported) => {
-                  if (supported) {
-                    Linking.openURL(
-                      formData.submittedErrorAction?.outAppNavigate?.url!
-                    );
-                  }
-                });
-              } else if (formData.submittedErrorAction?.type === 'alert') {
-                Alert.alert(
-                  formData.submittedErrorAction?.alertTitle!,
-                  formData.submittedErrorAction?.alertMessage!
-                );
-              }
-            }
+            handleSubmitError();
           }
         } catch (error) {
           console.log('Error submitting form:', error);
-          if (formData.submittedErrorAction) {
-            if (formData.submittedErrorAction?.type === 'in_app_navigate') {
-              switch (formData.submittedErrorAction?.inAppNavigate?.type) {
-                case 'navigate':
-                  navigationRegistry?.navigate(
-                    formData.submittedErrorAction?.inAppNavigate?.routeName!,
-                    formData.submittedErrorAction?.inAppNavigate?.params
-                  );
-                  break;
-                case 'push':
-                  navigationRegistry?.push(
-                    formData.submittedErrorAction?.inAppNavigate?.routeName!,
-                    formData.submittedErrorAction?.inAppNavigate?.params
-                  );
-                  break;
-                case 'goBack':
-                  navigationRegistry?.goBack();
-                  break;
-                default:
-                  console.warn(
-                    'Unknown navigation type:',
-                    formData.submittedErrorAction?.inAppNavigate?.type
-                  );
-              }
-            } else if (
-              formData.submittedErrorAction?.type === 'out_app_navigate'
-            ) {
-              Linking.canOpenURL(
-                formData.submittedErrorAction?.outAppNavigate?.url!
-              ).then((supported) => {
-                if (supported) {
-                  Linking.openURL(
-                    formData.submittedErrorAction?.outAppNavigate?.url!
-                  );
-                }
-              });
-            } else if (formData.submittedErrorAction?.type === 'alert') {
-              Alert.alert(
-                formData.submittedErrorAction?.alertTitle!,
-                formData.submittedErrorAction?.alertMessage!
-              );
-            }
-          }
+          handleSubmitError();
         }
       } else {
         console.warn('Webhook URL not found');
       }
+    } else if (formData.submissionType === 'internal') {
+      const response = await ResyncBase.submitForm({
+        itemId: form.itemId,
+        contentViewId: contentItem?.content?.id,
+        data: values,
+      });
+      if (response) {
+        handleSubmitSuccess();
+      } else {
+        console.warn('Form submission failed');
+        handleSubmitError();
+      }
+      console.log('response ======xxxxx', response);
     }
   };
 
@@ -458,7 +438,8 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
         touched,
         isSubmitting,
       }) => {
-        return form.isScrollable ? (
+        console.log('isSubmitting ======xxxxx', isSubmitting);
+        return true ? (
           <ScrollView
             // showsHorizontalScrollIndicator={false}
             // showsVerticalScrollIndicator={false}
@@ -496,6 +477,13 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
               getLayoutStyles(formData?.customStyles || {}),
               getViewStyles(formData.styles),
               getViewStyles(formData?.customStyles || {}),
+              {
+                // flexWrap: 'nowrap',
+                // flex: 1,
+                // alignItems: undefined,
+                // justifyContent: undefined,
+                // gap: 0,
+              },
             ]}
           >
             {sortedElements.map((element) =>

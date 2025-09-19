@@ -60,7 +60,7 @@ export const FormInput: React.FC<FormInputProps> = ({
   return data.label ? (
     <View
       style={{
-        width: data.styles.width || data?.customStyles?.width || '100%',
+        width: data.styles.width || data?.customStyles?.width,
       }}
     >
       <Text style={[data.labelStyle]}>{data.label}</Text>
@@ -71,6 +71,7 @@ export const FormInput: React.FC<FormInputProps> = ({
           getViewStyles(data.customStyles || {}),
           getLayoutStyles(data.styles),
           getLayoutStyles(data.customStyles || {}),
+          { width: '100%' },
         ]}
         value={value}
         onChangeText={onChange}
@@ -90,13 +91,18 @@ export const FormInput: React.FC<FormInputProps> = ({
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
     </View>
   ) : (
-    <>
+    <View
+      style={{
+        width: data.styles.width || data?.customStyles?.width,
+      }}
+    >
       <TextInput
         style={[
           getViewStyles(data.styles),
           getViewStyles(data.customStyles || {}),
           getLayoutStyles(data.styles),
           getLayoutStyles(data.customStyles || {}),
+          { width: '100%' },
         ]}
         value={value}
         onChangeText={onChange}
@@ -112,7 +118,7 @@ export const FormInput: React.FC<FormInputProps> = ({
         {...data?.customProps}
       />
       {error && touched && <Text style={formStyles.errorText}>{error}</Text>}
-    </>
+    </View>
   );
 };
 

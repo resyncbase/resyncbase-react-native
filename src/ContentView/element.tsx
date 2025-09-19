@@ -137,10 +137,6 @@ export const RenderElement = ({
             getLayoutStyles(elementData?.customStyles || {}),
             getViewStyles(elementData.styles),
             getViewStyles(elementData?.customStyles || {}),
-            getImageWidthAndHeight(
-              elementData.styles,
-              elementData?.customStyles || {}
-            ),
           ]}
           {...elementData.customProps}
         />
@@ -152,6 +148,7 @@ export const RenderElement = ({
     case 'checkbox':
     case 'radio':
     case 'textarea':
+    case 'submit':
       return (
         <FormRenderer
           element={element as any} // Cast to ContentElement for FormRenderer compatibility

@@ -85,6 +85,7 @@ export const FormRadio: React.FC<FormRadioProps> = ({
               )}
             </View>
 
+            {/* <Text style={getTextStyles(properties.styles)}>{option.label}</Text> */}
             <Text style={getTextStyles(properties.styles)}>{option.label}</Text>
           </TouchableOpacity>
         ))}
