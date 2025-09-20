@@ -51,6 +51,12 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
           action: 'view',
           type: element.events?.type || 'IMPRESSION',
         });
+        if (contentItem?.logAnalytics) {
+          contentItem.logAnalytics(element.events?.logId || '', {
+            itemId: element?.itemId,
+            ...element.events,
+          });
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -127,6 +133,25 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
         />
       );
     case 'submit':
+      const submit = () => {
+        if (element.events?.action === 'click' && contentItem?.content?.id) {
+          ResyncBase.logContentEvent({
+            contentViewId: contentItem?.content?.id,
+            itemId: element?.itemId,
+            logId: element.events?.logId || '',
+            action: 'click',
+            type: element.events?.type || 'CONVERSION',
+          });
+          if (contentItem?.logAnalytics) {
+            contentItem.logAnalytics(element.events?.logId || '', {
+              itemId: element?.itemId,
+              ...element.events,
+              metadata: value,
+            });
+          }
+        }
+        onSubmit?.();
+      };
       return (
         <TouchableOpacity
           key={element.itemId}
@@ -136,7 +161,7 @@ export const FormRenderer: React.FC<FormRendererProps> = ({
             getViewStyles(element?.data?.styles),
             getViewStyles(element.data?.customStyles || {}),
           ]}
-          onPress={onSubmit}
+          onPress={submit}
           disabled={disabled}
           {...element?.data?.customProps}
         >

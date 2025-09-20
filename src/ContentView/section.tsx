@@ -61,12 +61,21 @@ export const RenderSection = ({
   const sectionData = section?.data as SectionProperty;
 
   const handleClick = (itemData?: Record<string, any>) => {
-    if (contentItem?.logAnalytics && section.events?.action === 'click') {
-      contentItem.logAnalytics(section.events?.logId || '', {
+    if (section.events?.action === 'click' && contentItem?.content?.id) {
+      ResyncBase.logContentEvent({
+        contentViewId: contentItem?.content?.id,
         itemId: section?.itemId,
-        ...section.events,
-        metadata: itemData || dataItem,
+        logId: section.events?.logId || '',
+        action: 'click',
+        type: section.events?.type || 'CONVERSION',
       });
+      if (contentItem?.logAnalytics) {
+        contentItem.logAnalytics(section.events?.logId || '', {
+          itemId: section?.itemId,
+          ...section.events,
+          metadata: itemData || dataItem,
+        });
+      }
     }
     onClick({
       clickAction: sectionData?.clickAction || null,

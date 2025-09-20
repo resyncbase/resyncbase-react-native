@@ -32,6 +32,12 @@ export const RenderElement = ({
           action: 'view',
           type: element.events?.type || 'IMPRESSION',
         });
+        if (contentItem?.logAnalytics) {
+          contentItem.logAnalytics(element.events?.logId || '', {
+            itemId: element?.itemId,
+            ...element.events,
+          });
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -44,12 +50,21 @@ export const RenderElement = ({
   const elementContent = getElementContent(element, dataItem || {});
 
   const handleClick = () => {
-    if (contentItem?.logAnalytics && element.events?.action === 'click') {
-      contentItem.logAnalytics(element.events?.logId || '', {
+    if (element.events?.action === 'click' && contentItem?.content?.id) {
+      ResyncBase.logContentEvent({
+        contentViewId: contentItem?.content?.id,
         itemId: element?.itemId,
-        ...element.events,
-        metadata: dataItem,
+        logId: element.events?.logId || '',
+        action: 'click',
+        type: element.events?.type || 'CONVERSION',
       });
+      if (contentItem?.logAnalytics) {
+        contentItem.logAnalytics(element.events?.logId || '', {
+          itemId: element?.itemId,
+          ...element.events,
+          metadata: dataItem,
+        });
+      }
     }
     onClick({
       clickAction: elementData?.clickAction || null,

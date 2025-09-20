@@ -26,6 +26,12 @@ export const RenderList = ({
           action: 'view',
           type: list.events?.type || 'IMPRESSION',
         });
+        if (contentItem?.logAnalytics) {
+          contentItem.logAnalytics(list.events?.logId || '', {
+            itemId: list?.itemId,
+            ...list.events,
+          });
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -41,12 +47,21 @@ export const RenderList = ({
 
   const handleClick = (dataItem: Record<string, any>) => {
     const listDataWithClick = listData as any;
-    if (contentItem?.logAnalytics && list.events?.action === 'click') {
-      contentItem.logAnalytics(list.events?.logId || '', {
+    if (list.events?.action === 'click' && contentItem?.content?.id) {
+      ResyncBase.logContentEvent({
+        contentViewId: contentItem?.content?.id,
         itemId: list?.itemId,
-        ...list.events,
-        metadata: dataItem,
+        logId: list.events?.logId || '',
+        action: 'click',
+        type: list.events?.type || 'CONVERSION',
       });
+      if (contentItem?.logAnalytics) {
+        contentItem.logAnalytics(list.events?.logId || '', {
+          itemId: list?.itemId,
+          ...list.events,
+          metadata: dataItem,
+        });
+      }
     }
     onClick({
       clickAction: listDataWithClick?.clickAction || null,

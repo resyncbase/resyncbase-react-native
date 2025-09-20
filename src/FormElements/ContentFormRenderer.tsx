@@ -34,6 +34,12 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
           action: 'view',
           type: form.events?.type || 'IMPRESSION',
         });
+        if (contentItem?.logAnalytics) {
+          contentItem.logAnalytics(form.events?.logId || '', {
+            itemId: form?.itemId,
+            ...form.events,
+          });
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -223,6 +229,13 @@ export const ContentFormRenderer: React.FC<ContentFormRendererProps> = ({
 
   const onSubmit = async (values: Record<string, any>) => {
     console.log('values ======xxxxx', values, formData.submissionType);
+    if (contentItem?.logAnalytics && form.events?.action === 'click') {
+      contentItem.logAnalytics(form.events?.logId || '', {
+        itemId: form?.itemId,
+        ...form.events,
+        metadata: values,
+      });
+    }
     const { functionRegistry } = contentItem;
     if (!contentItem?.content?.id) {
       console.warn('Content item ID not found');
